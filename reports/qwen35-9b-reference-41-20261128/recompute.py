@@ -1,4 +1,5 @@
 """Verify the published Qwen3.5-9B conservative reference from its public DAG."""
+
 from decimal import Decimal, ROUND_FLOOR, localcontext
 from hashlib import sha256
 import json
@@ -36,7 +37,9 @@ def main():
     for role, arm in summary["arms"].items():
         total_wall = total_ref = Decimal(0)
         total_arithmetic = 0
-        for expected, row, path in zip((1, 2, 3), arm["rounds"], graph["arms"][role], strict=True):
+        for expected, row, path in zip(
+            (1, 2, 3), arm["rounds"], graph["arms"][role], strict=True
+        ):
             assert row["repetition"] == path["repetition"] == expected
             elapsed = longest(path["nodes"], path["critical_path"])
             wall = Decimal(row["original_wall_seconds"])
@@ -45,7 +48,9 @@ def main():
             with localcontext() as context:
                 context.prec, context.rounding = 32, ROUND_FLOOR
                 assert 100 * elapsed / wall == Decimal(row["efficiency_percent_lower"])
-                assert operations / (2 * 10**12 * wall) == Decimal(row["measured_tflops_per_card_lower"])
+                assert operations / (2 * 10**12 * wall) == Decimal(
+                    row["measured_tflops_per_card_lower"]
+                )
             total_wall += wall
             total_ref += elapsed
             total_arithmetic += operations
@@ -55,8 +60,12 @@ def main():
         assert total_arithmetic == aggregate["arithmetic_basic_lower"]
         with localcontext() as context:
             context.prec, context.rounding = 32, ROUND_FLOOR
-            assert 100 * total_ref / total_wall == Decimal(aggregate["efficiency_percent_lower"])
-            assert total_arithmetic / (2 * 10**12 * total_wall) == Decimal(aggregate["effective_tflops_per_card_lower"])
+            assert 100 * total_ref / total_wall == Decimal(
+                aggregate["efficiency_percent_lower"]
+            )
+            assert total_arithmetic / (2 * 10**12 * total_wall) == Decimal(
+                aggregate["effective_tflops_per_card_lower"]
+            )
         print(role, total_ref, aggregate["efficiency_percent_lower"])
 
 
