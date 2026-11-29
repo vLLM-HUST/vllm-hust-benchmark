@@ -3,6 +3,11 @@
 先读 [agent.md](agent.md)，再用本页定位数据。索引只是导航，不证明实验通过、数据可比或 原件已恢复。不要因为文件位于 benchmark
 就把失败、诊断、估算、历史数据当作正式成绩。
 
+## 9455 上的 ThunderAgent 实际修复任务
+
+[Ray Serve LLM 限流层的 SWE-bench Verified 实测](reports/swe-thunderagent-9455/README.md)比较相同模型副本上的限流层开关，并收录官方测试判分、逐轮首
+token 延迟和 KV 容量采样。
+
 ## 9455 四节点限流层配对实验（2026-11-28）
 
 [四张 RTX A6000 的高并发实测与调度分析](reports/controller-9455-a6000-20261128/README.md)收录两种运行顺序、 逐副本 KV
