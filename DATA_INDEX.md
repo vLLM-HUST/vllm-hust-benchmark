@@ -3,6 +3,11 @@
 先读 [agent.md](agent.md)，再用本页定位数据。索引只是导航，不证明实验通过、数据可比或 原件已恢复。不要因为文件位于 benchmark
 就把失败、诊断、估算、历史数据当作正式成绩。
 
+## 四卡 SWE-bench Lite 并发曲线（2026-11-30）
+
+[四卡并发扫描与逐组证据](reports/swe-four-a6000-concurrency/README.md)收录原生 vLLM 和限流层的反序配对、吞吐、首 token P95、逐卡 KV
+指标与复算材料。
+
 ## 9455 四节点限流层配对实验（2026-11-28）
 
 [四张 RTX A6000 的高并发实测与调度分析](reports/controller-9455-a6000-20261128/README.md)收录两种运行顺序、 逐副本 KV
