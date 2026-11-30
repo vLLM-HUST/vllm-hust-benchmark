@@ -387,4 +387,5 @@ JSON 的自动 F/T 预检拒绝，F 为空。候选身份、原失败与完整�
 
 ## R12 候选 · GDN 跨请求前缀检查点
 
-[双 910B2 冻结负载与逐请求配对汇总](reports/r12-prefill-checkpoint-20261201/README.md)收录原版 R11、dev5、dev7 及两次 dev8 实测，含命中与未命中分组、冷前缀尾延迟和输出一致性。
+[双 910B2 冻结负载与逐请求配对汇总](reports/r12-prefill-checkpoint-20261201/README.md)收录原版 R11、dev5、dev7 及两次 dev8
+实测，含命中与未命中分组、冷前缀尾延迟和输出一致性。

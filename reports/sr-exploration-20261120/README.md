@@ -184,4 +184,5 @@ Graph Coverage 同卡十题吞吐 +15.42%，P95 TTFT -10.24%，P95 TPOT -9.31%�
 
 ## R12 候选 · GDN 跨请求前缀检查点
 
-[双 910B2 冻结负载与逐请求配对汇总](../r12-prefill-checkpoint-20261201/README.md)收录原版 R11、dev5、dev7 及两次 dev8 实测，含命中与未命中分组、冷前缀尾延迟和输出一致性。
+[双 910B2 冻结负载与逐请求配对汇总](../r12-prefill-checkpoint-20261201/README.md)收录原版 R11、dev5、dev7 及两次 dev8
+实测，含命中与未命中分组、冷前缀尾延迟和输出一致性。
