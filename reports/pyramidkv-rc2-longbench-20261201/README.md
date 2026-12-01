@@ -66,7 +66,12 @@ recorded higher throughput with zero compression commits.
   contains the model SHA-256 pins and prerequisite standalone runtime receipt. Re-check the model
   hashes and record the new host's file stats for the driver's preflight. Restore the rc2 source
   archive and wheel in the recorded tool layout, or adapt local paths and freeze a fresh contract
-  before running the pair. The sealed private originals retain the exact scripts, inputs and layout.
+  before running the pair. The sealed private originals retain the request bank and copies of both
+  run scripts.
+- [The device release check](device-release.json) re-reads all eight original snapshots from the
+  LongBench and MMLU-Pro archives. The first parser missed the separator between the chip and PID
+  columns. The corrected parser matched the real process rows and confirmed that both devices
+  returned to their pre-run process inventories after every arm.
 - `sha256sum -c SHA256SUMS` and `python verify.py` verify the public files and recompute the gate
   from each case's exact F1 in [quality-cases.json](quality-cases.json).
 - [The private audit](verify_raw_pair.py.txt) verified 822 exact payloads, SSE streams, exit
