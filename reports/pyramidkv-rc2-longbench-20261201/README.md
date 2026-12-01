@@ -57,6 +57,16 @@ recorded higher throughput with zero compression commits.
   Install the rc2 wheel on the listed host and use the recorded
   [pair driver](run_longbench_pair.py.txt) to re-run the frozen 8-GiB experiment. The container
   image digest was unavailable from this host.
+- The pair driver imports the companion [MMLU launch code](run_mmlu_pair.py.txt). Restore the
+  [pinned October scorer](https://github.com/vLLM-HUST/vllm-hust-benchmark/blob/b308da7eb2ecad86a9349d0dcc0f4867c197a73a/src/vllm_hust_benchmark/mmlu_pro_pyramidkv.py)
+  and its
+  [historical contract](https://github.com/vLLM-HUST/vllm-hust-benchmark/blob/b308da7eb2ecad86a9349d0dcc0f4867c197a73a/reports/pyramidkv-five-dataset-adaptation-20261009/plan/contract.json)
+  at the recorded module and contract paths. The
+  [current MMLU capsule](https://github.com/vLLM-HUST/vllm-hust-benchmark/tree/2d54c14c8687f5a7f81c35b7abbb74f64ee7e452/reports/pyramidkv-rc2-mmlu-20261201)
+  contains the model SHA-256 pins and prerequisite standalone runtime receipt. Re-check the model
+  hashes and record the new host's file stats for the driver's preflight. Restore the rc2 source
+  archive and wheel in the recorded tool layout, or adapt local paths and freeze a fresh contract
+  before running the pair. The sealed private originals retain the exact scripts, inputs and layout.
 - `sha256sum -c SHA256SUMS` and `python verify.py` verify the public files and recompute the gate
   from each case's exact F1 in [quality-cases.json](quality-cases.json).
 - [The private audit](verify_raw_pair.py.txt) verified 822 exact payloads, SSE streams, exit
