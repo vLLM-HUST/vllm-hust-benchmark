@@ -1,0 +1,280 @@
+"""Run the historical MMLU-Pro subset against the signed-off rc2 release bytes."""
+
+import gzip
+import json
+import os
+import platform
+import signal
+import subprocess
+import sys
+import time
+from importlib import metadata
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.request import ProxyHandler, build_opener
+
+import mmlu_pro_pyramidkv as mmlu
+
+tools_root = Path(__file__).resolve().parent
+root = Path("/root/workspace/pyramidkv-issue-evidence-20261201/mmlu-rc2")
+source = tools_root / "rc2-src"
+launcher = source / "scripts/qwen35/serve.sh"
+config = source / "scripts/qwen35/pyramidkv-aligned.json"
+model = Path("/models/Qwen3.5-35B-A3B")
+host = Path("/root/workspace/pyramidkv-demo/host")
+wheel = next((tools_root / "rc2-release").glob("*.whl"))
+historical = json.loads((tools_root / "mmlu-historical/contract.json").read_text())
+base_url = "http://127.0.0.1:18091"
+
+enabled_key = "VLLM_ASCEND_PYRAMIDKV_ENABLED"
+keys = (
+    enabled_key,
+    "VLLM_ASCEND_PYRAMIDKV_EXPERIMENTAL_MTP2",
+    "VLLM_ASCEND_PYRAMIDKV_BATCHED_METADATA",
+    "VLLM_ASCEND_PYRAMIDKV_QWEN_GDN_LIST_COMPAT",
+    "VLLM_ASCEND_KVCOMPRESS_ENABLED",
+    "VLLMHUST_EXT_ENABLED_BUNDLES",
+    "ASCEND_RT_VISIBLE_DEVICES",
+    "VLLM_PLUGINS",
+    "VLLM_VERSION",
+    "VLLM_WORKER_MULTIPROC_METHOD",
+    "HF_HUB_OFFLINE",
+    "TASK_QUEUE_ENABLE",
+    "OMP_NUM_THREADS",
+    "TORCHINDUCTOR_AUTOGRAD_CACHE",
+    "PYTHONHASHSEED",
+)
+
+
+def launch_env(arm):
+    env = {k: v for k, v in os.environ.items() if not k.startswith(
+        ("VLLM_ASCEND_KVCOMPRESS_", "VLLM_ASCEND_PYRAMIDKV_", "VLLMHUST_EXT_")
+    )}
+    env.pop("PYRAMIDKV_WORKER_CLS", None)
+    env.pop("PYRAMIDKV_KV_CACHE_MEMORY_BYTES", None)
+    env.update(
+        MODEL_PATH=str(model),
+        PYRAMIDKV_CONFIG=str(config),
+        PYRAMIDKV_ENABLED="1" if arm == "B1" else "0",
+        SERVE_HOST="127.0.0.1",
+        SERVE_PORT="18091",
+        ASCEND_RT_VISIBLE_DEVICES="0,1",
+    )
+    return env
+
+
+def identity(env, command):
+    return {
+        "command": command,
+        "environment": {k: env.get(k) for k in keys},
+        "method_config_sha256": mmlu.sha(
+            Path(env["VLLM_ASCEND_PYRAMIDKV_CONFIG"]).read_bytes()
+        ),
+    }
+
+
+def live_identity(pid):
+    proc = Path(f"/proc/{pid}")
+    env = dict(x.split("=", 1) for x in (proc / "environ").read_text().split("\0") if "=" in x)
+    command = (proc / "cmdline").read_text().split("\0")[:-1]
+    return {"pid": pid, **identity(env, command)}
+
+
+def verify_activation(actual, contract, arm):
+    runtime = contract["runtime"]
+    expected_env = {
+        **runtime["environment"],
+        enabled_key: "1" if arm == "B1" else "0",
+    }
+    if actual["environment"] != expected_env:
+        raise ValueError("Actual standalone activation differs from the frozen arm")
+    for key in ("command", "method_config_sha256"):
+        if actual[key] != runtime[key]:
+            raise ValueError(f"Actual launcher differs from frozen runtime: {key}")
+
+
+def prepare():
+    root.mkdir(mode=0o700)
+    shim_dir = tools_root / "launcher-shim"
+    shim_dir.mkdir(exist_ok=True)
+    shim = shim_dir / "python"
+    shim.write_text(f'#!/bin/bash\nexec {sys.executable} {__file__} capture "$@"\n')
+    shim.chmod(0o700)
+    captured = {}
+    for arm in ("B0", "B1"):
+        env = launch_env(arm)
+        env["PATH"] = str(shim_dir) + os.pathsep + env["PATH"]
+        captured[arm] = json.loads(
+            subprocess.check_output(["bash", launcher], env=env, text=True)
+        )
+    off, on = captured["B0"], captured["B1"]
+    if off["environment"][enabled_key] != "0" or on["environment"][enabled_key] != "1":
+        raise ValueError("Launcher activation is incorrect")
+    contract_identity = {
+        **on,
+        "environment": {k: v for k, v in on["environment"].items() if k != enabled_key},
+    }
+    verify_activation(off, {"runtime": contract_identity}, "B0")
+    verify_activation(on, {"runtime": contract_identity}, "B1")
+
+    versions = {
+        pkg: metadata.version(pkg) for pkg in (
+            "vllm", "vllm-ascend", "vllm-ascend-pyramidkv-hust", "torch",
+            "torch-npu", "triton-ascend", "transformers", "tokenizers", "pyarrow", "numpy",
+        )
+    }
+    host_revisions = {}
+    for name, sha in {
+        "vllm": "d0f22d2bda562156e4dbf433ce645e1769b4f804",
+        "vllm-ascend": "03766ac696fde5ab1980d80ca0b8543d3580c989",
+    }.items():
+        repo = host / name
+        rev = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.check_output(["git", "-C", repo, "status", "--porcelain"], text=True)
+        if rev != sha or dirty:
+            raise ValueError(f"{name}: host checkout differs from the pinned clean source")
+        host_revisions[name] = rev
+
+    runtime = {
+        **contract_identity,
+        "model_revision": "59d61f3ce65a6d9863b86d2e96597125219dc754",
+        # The original preparer requires a nonempty field; this host does not expose its digest.
+        "container_image_digest": "unavailable in the running container",
+        "sources": {
+            **host_revisions,
+            "pyramidkv_release": "3db81efc6a3ff9c7e1a5f63d9b890e20e4f687c6",
+            "pyramidkv_wheel_sha256": mmlu.sha(wheel.read_bytes()),
+            "launcher_sha256": mmlu.sha(launcher.read_bytes()),
+            "run_pair_sha256": mmlu.sha(Path(__file__).read_bytes()),
+            "cann": "9.1.0",
+        },
+        "packages": versions,
+        "python": platform.python_version(),
+        "hardware": {
+            "chip": "Ascend 910B2", "physical_devices": [5, 7], "logical_devices": [0, 1],
+            "precision": "BF16", "tensor_parallelism": 2,
+            "board_background": "Existing low-duty keepalive on device 5; no latency claim",
+        },
+        "profile": "FULL_AND_PIECEWISE, MTP2, 32768 tokens, 8 GiB KV/worker, aligned 1368/beta2",
+        "startup_limits_seconds": [720, 720],
+        "evaluation_limit_seconds_per_arm": 1500,
+    }
+    mmlu.save(root / "runtime.json", runtime)
+    mmlu.prepare(SimpleNamespace(
+        output=root / "plan", assets=tools_root / "mmlu-assets", model_path=model,
+        reference=tools_root / "mmlu-reference", runtime_contract=root / "runtime.json",
+        pyramidkv_repo=source, per_category=5,
+    ))
+    plan_path = root / "plan/contract.json"
+    contract = json.loads(plan_path.read_text())
+    if contract["model_files_sha256"] != historical["model_files_sha256"]:
+        raise ValueError("Model config/tokenizer/template differ from the historical contract")
+    for name in ("cases.json", "tasks.json"):
+        if contract["files_sha256"][name] != historical["files_sha256"][name]:
+            raise ValueError(f"{name} differs from the historical workload")
+    inventory_bytes = gzip.decompress((root / "plan/inventory.jsonl.gz").read_bytes())
+    print("Uncompressed inventory SHA256:", mmlu.sha(inventory_bytes), flush=True)
+    contract["contract_version"] = "pyramidkv-mmlu-pro-rc2-compatibility-v1"
+    contract["designation"] = "bounded standalone candidate compatibility"
+    contract["publication_status"] = (
+        "Fixed 70-task compatibility pair; full inventory only for eligibility, no effect claim"
+    )
+    mmlu.save(plan_path, contract)
+    lens = [json.loads(row)["prompt_tokens"] for row in inventory_bytes.splitlines()]
+    print("Frozen prompt inventory:", len(lens), min(lens), max(lens), flush=True)
+    print("Frozen contract SHA256:", mmlu.sha(plan_path.read_bytes()), flush=True)
+
+
+def terminate(server):
+    if server.poll() is None:
+        server.send_signal(signal.SIGTERM)
+    try:
+        code = server.wait(timeout=70)
+    except subprocess.TimeoutExpired:
+        os.killpg(server.pid, signal.SIGKILL)
+        code = server.wait(timeout=15)
+    return code
+
+
+def npu_snapshot(path):
+    path.write_bytes(subprocess.check_output(["npu-smi", "info"], timeout=20))
+
+
+def validate_logs(server_log, arm):
+    log = server_log.read_text()
+    expected = arm == "B1"
+    if ("PyramidKV plugin activated provider=ascend_pyramidkv" in log) != expected:
+        raise ValueError(f"{arm}: plugin log does not prove expected activation")
+    if "scheduler commit request_id=" in log or "worker commit acknowledged request_id=" in log:
+        raise ValueError(f"{arm}: short input unexpectedly produced a PyramidKV transaction")
+
+
+def run_arm(arm):
+    output = root / "paired"
+    output.mkdir(exist_ok=True)
+    log = output / (arm + "-lifecycle.log")
+    npu_snapshot(output / (arm + "-device-before.txt"))
+    with log.open("xb") as out:
+        server = subprocess.Popen(
+            ["bash", launcher], env=launch_env(arm), stdout=out, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        try:
+            deadline = time.monotonic() + 720
+            opener = build_opener(ProxyHandler({}))
+            while time.monotonic() < deadline:
+                if server.poll() is not None:
+                    raise RuntimeError(f"{arm}: server exited {server.returncode}; see {log}")
+                try:
+                    with opener.open(base_url + "/health", timeout=2) as response:
+                        if response.status == 200:
+                            break
+                except OSError:
+                    time.sleep(3)
+            else:
+                raise TimeoutError(f"{arm}: server did not become healthy; see {log}")
+            print(f"{arm} server ready: PID {server.pid}", flush=True)
+
+            subprocess.run([sys.executable, __file__, "measure", arm, str(server.pid)], check=True, timeout=1500)
+            validate_logs(log, arm)
+        finally:
+            status = terminate(server)
+            mmlu.save(output / (arm + "-exit.json"), {"pid": server.pid, "exit_code": status})
+            npu_snapshot(output / (arm + "-device-after.txt"))
+    if status != 0:
+        raise RuntimeError(f"{arm}: launcher shutdown exited {status}; see {log}")
+
+
+if __name__ == "__main__":
+    action = sys.argv[1]
+    if action == "capture":
+        print(json.dumps(identity(os.environ, ["python", *sys.argv[2:]])))
+    elif action == "prepare":
+        prepare()
+    elif action == "measure":
+        arm, pid = sys.argv[2:]
+        # Reuse the exact historical scorer/transport; only the activation
+        # receipt changes from shared KVCompress to the standalone plugin.
+        mmlu.process_identity = live_identity
+        mmlu.validate_activation = verify_activation
+        mmlu.run(SimpleNamespace(
+            arm=arm, base_url=base_url, server_pid=int(pid), plan=root / "plan",
+            pyramidkv_repo=source, output=root / "paired" / arm,
+            server_log=root / "paired" / (arm + "-lifecycle.log"),
+        ))
+    elif action == "run":
+        model_verification = json.loads((tools_root / "model-verification.json").read_text())
+        for row in model_verification["files"]:
+            stat = (model / row["file"]).stat()
+            if stat.st_size != row["bytes"] or stat.st_mtime_ns != row["mtime_ns"]:
+                raise ValueError("A verified model shard changed after hashing")
+        for arm in ("B0", "B1"):
+            run_arm(arm)
+        mmlu.validate_activation = verify_activation
+        # The shared analyzer separately verifies paired server identity.
+        mmlu.analyze(SimpleNamespace(
+            plan=root / "plan", pyramidkv_repo=source, root=root / "paired",
+            output=root / "paired/comparison.json",
+        ))
+    else:
+        raise ValueError(action)

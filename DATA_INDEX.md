@@ -3,10 +3,13 @@
 先读 [agent.md](agent.md)，再用本页定位数据。索引只是导航，不证明实验通过、数据可比或 原件已恢复。不要因为文件位于 benchmark
 就把失败、诊断、估算、历史数据当作正式成绩。
 
-## PyramidKV rc2 MMLU-Pro（2026-12-01 UTC）
+## PyramidKV rc2（2026-12-01 UTC）
 
 [现行候选的 70 题兼容性配对](reports/pyramidkv-rc2-mmlu-20261201/README.md) 收录固定输入、逐题核算及原始流校验回执。12,032
 条提示均低于压缩阈值。
+
+[LongBench 与 8 GiB 服务回归](reports/pyramidkv-rc2-longbench-20261201/README.md) 收录 300 题质量门槛、32K
+容量探针和同设备吞吐观察。
 
 ## 9455 四节点限流层配对实验（2026-11-28）
 
