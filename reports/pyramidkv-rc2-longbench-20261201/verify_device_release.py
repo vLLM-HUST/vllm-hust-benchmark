@@ -7,7 +7,7 @@ import re
 import tarfile
 from pathlib import Path
 
-PROCESS = re.compile(r"^\|\s*(5|7)\s+\d+\s*\|\s*(\d+)\s+[^|]+\|", re.M)
+PROCESS = re.compile(r"^\|\s*(5|7)\s+\d+\s*\|\s*(\d+)\s+[^|]+\|", re.MULTILINE)
 EMPTY = re.compile(r"No running processes found in NPU (5|7)\b")
 
 
@@ -28,8 +28,11 @@ def process_inventory(snapshot):
 
 
 def read_pair(path, directory, names):
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        archive_hash = hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    archive_hash = digest.hexdigest()
     checks = {}
     with tarfile.open(path, "r:gz") as archive:
         for arm, name in zip(("B0", "B1"), names, strict=True):
