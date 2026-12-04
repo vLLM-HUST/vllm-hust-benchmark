@@ -110,7 +110,7 @@ another chat to delegate this responsibility.
   source scripts, configurations and inputs needed to reconstruct them. A reference, path list, URL
   or index alone is not a data archive. Preserve original versions; corrections are new versions.
 - Route vLLM, ANISE, LUMI, LLMWorkloadSuite and PrefixCache Routing materials to
-  `vLLM-HUST/vllm-hust-benchmark`; route GenNova materials to `GenNova-HUST/gennova-benchmark`.
+  `vLLM-HUST/llm-workloads-and-benchmarks`; route GenNova materials to `GenNova-HUST/gennova-benchmark`.
   Follow the destination's existing privacy and publication rules; this reminder does not authorize
   a new public release. Keep private keys and live credentials out of uploads, and retain the
   existing protected-original handling where applicable.
