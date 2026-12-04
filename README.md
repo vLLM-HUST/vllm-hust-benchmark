@@ -1,6 +1,7 @@
 # 推理负载与基准评测 · llm-workloads-and-benchmarks
 
-新增负载、数据集版本、读取适配和任务运行契约在本仓登记。已有基准实测及原始证据按 [数据索引](DATA_INDEX.md) 回查。负载与 MOD 的适用关系由课题证据仓引用固定版本开展分析，成果在 [推理研究工作台](https://workbench.sage.org.ai/) 展示。
+新增负载、数据集版本、读取适配和任务运行契约在本仓登记。已有基准实测及原始证据按 [数据索引](DATA_INDEX.md) 回查。负载与 MOD 的适用关系由课题证据仓引用固定版本开展分析，成果在
+[推理研究工作台](https://workbench.sage.org.ai/) 展示。
 
 [轻量检出、索引维护和附件管理](docs/REPOSITORY_MAINTENANCE.md)提供日常代码维护入口。 数据导航统一检查使用
 `python scripts/refresh_data_navigation.py --check`。 网站当前发布源为
