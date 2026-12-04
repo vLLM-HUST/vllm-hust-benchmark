@@ -410,3 +410,8 @@ T；自动算量适用性未通过，F 与效率留空。旧 C8 原件保留，�
 
 [报告、原件与匿名复算](reports/official-b0-028-source-full-report-20261123-v1/README.md)：九组原测、完整质量与原三次 T；封存
 JSON 的自动 F/T 预检拒绝，F 为空。候选身份、原失败与完整准入失败均保留；元数据包不含完整 SSE。
+
+## R12 候选 · GDN 跨请求前缀检查点
+
+[双 910B2 冻结负载与逐请求配对汇总](reports/r12-prefill-checkpoint-20261201/README.md)收录原版 R11、dev5、dev7 及两次 dev8
+实测，含命中与未命中分组、冷前缀尾延迟和输出一致性。
