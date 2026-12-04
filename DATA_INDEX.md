@@ -16,6 +16,14 @@
 [四张 RTX A6000 的高并发实测与调度分析](reports/controller-9455-a6000-20261128/README.md)收录两种运行顺序、 逐副本 KV
 压力、首轮与续轮延迟，以及可复算的脱敏逐请求证据。
 
+## 35B C48 调度预算
+
+[单 TP2 完整批次及独立 600 秒窗口](reports/controller-35b-c48-budget-20261126/README.md)。
+
+## 35B 双 devbox 多轮回放（2026-11-25）
+
+[直连与默认限流层的固定配对](reports/controller-35b-two-devbox-20261125/README.md)保留冻结输入、逐请求记录和分层图。
+
 ## DiffSpec 本轮补证（2026-11-15）
 
 [合并版功能回归与历史原生 Eagle3 配对](reports/tech-outcomes-20261117/diffspec/README.md)：固定 #11 的两真实请求加受控
