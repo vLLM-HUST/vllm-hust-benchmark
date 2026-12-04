@@ -3,6 +3,19 @@
 先读 [agent.md](agent.md)，再用本页定位数据。索引只是导航，不证明实验通过、数据可比或 原件已恢复。不要因为文件位于 benchmark
 就把失败、诊断、估算、历史数据当作正式成绩。
 
+## PyramidKV rc2（2026-12-01 UTC）
+
+[现行候选的 70 题兼容性配对](reports/pyramidkv-rc2-mmlu-20261201/README.md) 收录固定输入、逐题核算及原始流校验回执。12,032
+条提示均低于压缩阈值。
+
+[LongBench 与 8 GiB 服务回归](reports/pyramidkv-rc2-longbench-20261201/README.md) 收录 300 题质量门槛、32K
+容量探针和同设备吞吐观察。
+
+## 9455 四节点限流层配对实验（2026-11-28）
+
+[四张 RTX A6000 的高并发实测与调度分析](reports/controller-9455-a6000-20261128/README.md)收录两种运行顺序、 逐副本 KV
+压力、首轮与续轮延迟，以及可复算的脱敏逐请求证据。
+
 ## 35B C48 调度预算
 
 [单 TP2 完整批次及独立 600 秒窗口](reports/controller-35b-c48-budget-20261126/README.md)。
@@ -225,7 +238,7 @@ GenNova 与 GenNova Autotune 产品级独立结果已迁往
 - **Split-Batch 缺失原件：**
   [可用性审计](archive/mod-git-20261022/split-probe-recovery/local-reference-audit.json)。 33
   处旧引用仍不可回验，停止重复追索；新实验不能回填成旧原件恢复。恢复/补测是否继续以
-  [#326 的最新决定](https://github.com/vLLM-HUST/vllm-hust-benchmark/issues/326)为准，旧计划不是执行授权。
+  [#326 的最新决定](https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/issues/326)为准，旧计划不是执行授权。
 
 - **当前验收标准：** [README 的 Current Delivery Contract](README.md#current-delivery-contract)，
   [公开目标](docs/OFFICIAL_TARGETS.zh-CN.md)；历史规格不能覆盖当前权威契约。

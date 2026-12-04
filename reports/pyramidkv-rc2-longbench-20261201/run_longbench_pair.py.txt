@@ -1,0 +1,244 @@
+"""Run one rc2 graph-mode pair using the frozen rc1 QA and serving request bank."""
+
+import json
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import time
+import zipfile
+from importlib import metadata
+from pathlib import Path
+from urllib.request import ProxyHandler, build_opener
+
+import run_mmlu_pair as serving
+
+root = serving.root.parent / "longbench-rc2"
+eval_script = serving.source / "scripts/qwen35/evaluate.py"
+analysis_script = serving.source / "scripts/qwen35/analyze_evaluation.py"
+base_url = "http://127.0.0.1:18092"
+launcher = serving.launcher
+shim_dir = serving.tools_root / "launcher-shim"
+quality_plan = {
+    "cases.json": "c91d71792a97c29e789e33fa2ee7d46c556db53c4082c107764a5a46081c20cf",
+    "groups.json": "7e075644429751322622ee0a3bbcff09c9a82f73a8b81803c24f6e4f849c28bd",
+    "manifest.json": "fd54f6f7dfb8df5f4ed180c0a41d584ed870001d881a969d93339603c5aa98fd",
+}
+
+
+def runtime_env(arm):
+    env = serving.launch_env(arm)
+    env["SERVE_PORT"] = "18092"
+    env["VLLM_ASCEND_PYRAMIDKV_BATCHED_METADATA"] = "1"
+    return env
+
+
+def client_arguments(arm):
+    name = "baseline" if arm == "B0" else "pyramidkv"
+    return [
+        sys.executable, str(eval_script), "run",
+        "--plan", str(root / "plan"), "--output", str(root / name),
+        "--arm", name, "--base-url", base_url,
+    ]
+
+
+def prepare():
+    for name, digest in quality_plan.items():
+        serving.mmlu.checked(root / "plan" / name, digest)
+    runtime = {}
+    for arm in ("B0", "B1"):
+        env = runtime_env(arm)
+        env["PATH"] = str(shim_dir) + os.pathsep + env["PATH"]
+        runtime[arm] = json.loads(subprocess.check_output(["bash", launcher], env=env, text=True))
+    a, b = runtime.values()
+    for receipt, expected in ((a, "0"), (b, "1")):
+        if receipt["environment"].pop(serving.enabled_key) != expected:
+            raise ValueError("Invalid compression activation")
+    if a != b:
+        raise ValueError("Non-treatment launch options differ")
+    original = json.loads((serving.root / "runtime.json").read_text())
+    contract = {
+        "contract": "pyramidkv-rc2-longbench-quality-and-serving-8gib-single-pair-v1",
+        "plan_sha256": quality_plan,
+        "plan_reference": "benchmark rc1 private-reconstruction.json at 5beebde98d8f2aad20becb2e9e5c17b07f9e5cf9",
+        "dataset_revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+        "reference_revision": "2e00731f8d0bff23dc4325161044d0ed8af94c1e",
+        "quality_gate": {"max_mean_loss_f1_points": 3, "max_per_task_loss_f1_points": 5},
+        "runtime": {**original, **a},
+        "client_command": {arm: client_arguments(arm) for arm in ("B0", "B1")},
+        "runner_sha256": serving.mmlu.sha(eval_script.read_bytes()),
+        "analysis_sha256": serving.mmlu.sha(analysis_script.read_bytes()),
+        "driver_sha256": serving.mmlu.sha(Path(__file__).read_bytes()),
+        "startup_timeout_seconds": 720,
+        "evaluation_timeout_seconds": 2200,
+        "scope": (
+            "One 8-GiB graph/MTP2 pair. The 300-case LongBench QA subset and bounded "
+            "capacity points are regression evidence. Timing is descriptive, with an existing "
+            "keepalive on device 5. There is no 2-GiB run or repeatability estimate."
+        ),
+    }
+    serving.mmlu.save(root / "contract.json", contract)
+    print("Frozen contract SHA256:", serving.mmlu.sha((root / "contract.json").read_bytes()), flush=True)
+
+
+def port_is_free():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        return probe.connect_ex(("127.0.0.1", 18092)) != 0
+
+
+def owns_listener(pid):
+    proc = Path(f"/proc/{pid}")
+    address = f"0100007F:{18092:04X}"
+    inodes = {
+        fields[9] for line in (proc / "net/tcp").read_text().splitlines()[1:]
+        if (fields := line.split())[1] == address and fields[3] == "0A"
+    }
+    if len(inodes) != 1:
+        return False
+    socket_ref = f"socket:[{inodes.pop()}]"
+    for entry in (proc / "fd").iterdir():
+        try:
+            if os.readlink(entry) == socket_ref:
+                return True
+        except FileNotFoundError:
+            continue
+    return False
+
+
+def group_members(pgid):
+    members = []
+    for path in Path("/proc").iterdir():
+        if not path.name.isdecimal():
+            continue
+        try:
+            state, _, group, *_ = (path / "stat").read_text().rsplit(")", 1)[1].split()
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        if state != "Z" and int(group) == pgid:
+            members.append(int(path.name))
+    return members
+
+
+def release(server):
+    code = serving.terminate(server)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        remaining = group_members(server.pid)
+        if remaining:
+            try:
+                os.killpg(server.pid, sig)
+            except ProcessLookupError:
+                continue
+            for _ in range(10):
+                if not group_members(server.pid):
+                    break
+                time.sleep(0.5)
+    if group_members(server.pid) or not port_is_free():
+        raise RuntimeError("Server process group or port remains active")
+    return code
+
+
+def visible_device_processes(path):
+    return set(re.findall(r"^\|\s*(5|7)\s+0\s+(\d+)\s+", path.read_text(), re.M))
+
+
+def preflight(frozen):
+    sources = frozen["runtime"]["sources"]
+    for path, digest in (
+        (Path(__file__), frozen["driver_sha256"]),
+        (Path(serving.__file__), sources["run_pair_sha256"]),
+        (serving.wheel, sources["pyramidkv_wheel_sha256"]),
+        (launcher, sources["launcher_sha256"]),
+        (eval_script, frozen["runner_sha256"]),
+        (analysis_script, frozen["analysis_sha256"]),
+    ):
+        serving.mmlu.checked(path, digest)
+    installed = metadata.distribution("vllm-ascend-pyramidkv-hust")
+    with zipfile.ZipFile(serving.wheel) as release_wheel:
+        for name in release_wheel.namelist():
+            if name.startswith("vllm_ascend_pyramidkv/") and not name.endswith("/"):
+                if installed.locate_file(name).read_bytes() != release_wheel.read(name):
+                    raise ValueError(f"Installed wheel differs: {name}")
+    model = json.loads((serving.tools_root / "model-verification.json").read_text())
+    for row in model["files"]:
+        stat = (serving.model / row["file"]).stat()
+        if stat.st_size != row["bytes"] or stat.st_mtime_ns != row["mtime_ns"]:
+            raise ValueError(f"Verified model shard changed: {row['file']}")
+
+
+def run_arm(arm, frozen):
+    name = "baseline" if arm == "B0" else "pyramidkv"
+    log = root / f"{name}-server.log"
+    if not port_is_free():
+        raise RuntimeError("Selected loopback port is already in use")
+    device_before = root / f"{name}-device-before.txt"
+    device_after = root / f"{name}-device-after.txt"
+    serving.npu_snapshot(device_before)
+    with log.open("xb") as stream:
+        server = subprocess.Popen(
+            ["bash", launcher], env=runtime_env(arm), stdout=stream, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        try:
+            opener = build_opener(ProxyHandler({}))
+            deadline = time.monotonic() + frozen["startup_timeout_seconds"]
+            while time.monotonic() < deadline:
+                if server.poll() is not None:
+                    raise RuntimeError(f"{arm}: server exited {server.returncode}")
+                try:
+                    with opener.open(base_url + "/health", timeout=2) as response:
+                        if response.status == 200:
+                            break
+                except OSError:
+                    time.sleep(3)
+            else:
+                raise TimeoutError(f"{arm}: server did not become healthy")
+            if not owns_listener(server.pid):
+                raise RuntimeError("Healthy listener does not belong to the launched server")
+            launch = serving.live_identity(server.pid)
+            serving.verify_activation(launch, frozen, arm)
+            serving.mmlu.save(root / f"{name}-launch.json", launch)
+            print(f"{arm} server ready: PID {server.pid}", flush=True)
+            subprocess.run(
+                frozen["client_command"][arm], check=True,
+                timeout=frozen["evaluation_timeout_seconds"],
+            )
+            if serving.live_identity(server.pid) != launch:
+                raise ValueError("Server identity changed after initialization")
+            text = log.read_text()
+            if ("PyramidKV plugin activated provider=ascend_pyramidkv" in text) != (arm == "B1"):
+                raise ValueError("Server log does not prove expected activation")
+        finally:
+            status = release(server)
+            serving.mmlu.save(root / f"{name}-exit.json", {"pid": server.pid, "exit_code": status})
+            serving.npu_snapshot(device_after)
+            if visible_device_processes(device_before) != visible_device_processes(device_after):
+                raise RuntimeError("Device process inventory did not return to its pre-run state")
+    if status != 0:
+        raise RuntimeError(f"{arm}: server shutdown exited {status}")
+
+
+def run():
+    frozen = json.loads((root / "contract.json").read_text())
+    preflight(frozen)
+    for name, digest in frozen["plan_sha256"].items():
+        serving.mmlu.checked(root / "plan" / name, digest)
+    for arm in ("B0", "B1"):
+        run_arm(arm, frozen)
+    subprocess.run(
+        [sys.executable, analysis_script, "--root", root, "--output", root / "analysis.json"],
+        check=True,
+    )
+    analysis = json.loads((root / "analysis.json").read_text())
+    if not all(arm["compression"]["verified"] for arm in analysis["arms"].values()):
+        raise RuntimeError("A compression transaction gate failed")
+    quality = analysis["quality"]["gate_passed"]
+    serving.mmlu.save(root / "acceptance.json", {"quality_gate_passed": quality})
+    print("Quality gate passed:", quality, flush=True)
+    if not quality:
+        raise RuntimeError("Measured F1 regression gate failed; retain the measured results")
+
+
+if __name__ == "__main__":
+    {"prepare": prepare, "run": run}[sys.argv[1]]()
