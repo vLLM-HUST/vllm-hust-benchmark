@@ -1,0 +1,251 @@
+{
+  "scope": "One 8-GiB graph-mode pair with 300 frozen quality cases per arm",
+  "contract_sha256": "f7228faff07ca7edfa6b3198bf7543a21d1cfcc520ec2c32989d79408fe7a31c",
+  "verified_streams": 822,
+  "arms": {
+    "B0": {
+      "requests": 411,
+      "scheduler_commits": 0,
+      "worker_acks": 0
+    },
+    "B1": {
+      "requests": 411,
+      "scheduler_commits": 327,
+      "worker_acks": 654
+    }
+  },
+  "quality": {
+    "scores": {
+      "baseline": {
+        "2wikimqa": 64.64999999999999,
+        "narrativeqa": 28.877857733336437,
+        "qasper": 50.543465951178405
+      },
+      "pyramidkv": {
+        "2wikimqa": 63.9,
+        "narrativeqa": 28.593067020698598,
+        "qasper": 50.31508527693981
+      }
+    },
+    "baseline_minus_pyramidkv_f1_points": {
+      "2wikimqa": 0.7499999999999929,
+      "narrativeqa": 0.2847907126378395,
+      "qasper": 0.22838067423859343
+    },
+    "mean_drop_points": 0.4210571289588086,
+    "gate_passed": true,
+    "samples_per_task": {
+      "2wikimqa": 100,
+      "narrativeqa": 100,
+      "qasper": 100
+    },
+    "subsets": {
+      "development": {
+        "scores": {
+          "baseline": {
+            "2wikimqa": 65.03333333333333,
+            "narrativeqa": 27.014958156350342,
+            "qasper": 51.739683782450754
+          },
+          "pyramidkv": {
+            "2wikimqa": 63.03333333333333,
+            "narrativeqa": 27.23866688866689,
+            "qasper": 51.75602191395129
+          }
+        },
+        "baseline_minus_pyramidkv_f1_points": {
+          "2wikimqa": 2.0,
+          "narrativeqa": -0.22370873231654897,
+          "qasper": -0.016338131500532427
+        },
+        "mean_drop_points": 0.5866510453943062,
+        "gate_passed": true,
+        "samples_per_task": {
+          "2wikimqa": 50,
+          "narrativeqa": 50,
+          "qasper": 50
+        }
+      },
+      "holdout": {
+        "scores": {
+          "baseline": {
+            "2wikimqa": 64.26666666666667,
+            "narrativeqa": 30.740757310322525,
+            "qasper": 49.34724811990605
+          },
+          "pyramidkv": {
+            "2wikimqa": 64.76666666666667,
+            "narrativeqa": 29.94746715273031,
+            "qasper": 48.87414863992832
+          }
+        },
+        "baseline_minus_pyramidkv_f1_points": {
+          "2wikimqa": -0.5,
+          "narrativeqa": 0.7932901575922138,
+          "qasper": 0.4730994799777264
+        },
+        "mean_drop_points": 0.2554632125233134,
+        "gate_passed": true,
+        "samples_per_task": {
+          "2wikimqa": 50,
+          "narrativeqa": 50,
+          "qasper": 50
+        }
+      }
+    }
+  },
+  "performance_relative_changes": {
+    "1024-c1": {
+      "throughput_change_percent": -3.254231293171783,
+      "ttft_seconds_mean_change_percent": 2.217295982737477,
+      "tpot_seconds_mean_change_percent": 3.5735243525192084,
+      "e2e_seconds_mean_change_percent": 3.4295739456042584
+    },
+    "1024-c4": {
+      "throughput_change_percent": 29.25009088744175,
+      "ttft_seconds_mean_change_percent": -42.806374055284245,
+      "tpot_seconds_mean_change_percent": -9.964307945237005,
+      "e2e_seconds_mean_change_percent": -23.44827109551154
+    },
+    "8192-c1": {
+      "throughput_change_percent": -5.751837089958478,
+      "ttft_seconds_mean_change_percent": 4.3254985090525055,
+      "tpot_seconds_mean_change_percent": 8.115599138421548,
+      "e2e_seconds_mean_change_percent": 6.238625985018698
+    },
+    "8192-c4": {
+      "throughput_change_percent": -0.8256239347239291,
+      "ttft_seconds_mean_change_percent": -9.232237172935031,
+      "tpot_seconds_mean_change_percent": 9.279354030487585,
+      "e2e_seconds_mean_change_percent": 0.8029412265453617
+    },
+    "24576-c1": {
+      "throughput_change_percent": -4.401581646683239,
+      "ttft_seconds_mean_change_percent": 2.158450453563332,
+      "tpot_seconds_mean_change_percent": 10.52731646198566,
+      "e2e_seconds_mean_change_percent": 4.635204944064775
+    },
+    "24576-c4": {
+      "throughput_change_percent": -2.5447388439635676,
+      "ttft_seconds_mean_change_percent": 2.9138977180760417,
+      "tpot_seconds_mean_change_percent": 2.2119787761575305,
+      "e2e_seconds_mean_change_percent": 2.515725324834661
+    }
+  },
+  "capacity": {
+    "baseline": [
+      {
+        "name": "capacity-32704-c1",
+        "kind": "capacity",
+        "concurrency": 1,
+        "case_ids": [
+          "capacity-32704-c1-00"
+        ],
+        "wall_seconds": 3.9056137278676033,
+        "success": 1,
+        "failures": 0,
+        "output_tokens_per_second": 16.38666915351685,
+        "mean_ttft_seconds": 3.196589021012187,
+        "mean_tpot_seconds": 0.010065648911727799,
+        "mean_e2e_seconds": 3.830919912084937
+      },
+      {
+        "name": "capacity-32704-c2",
+        "kind": "capacity",
+        "concurrency": 2,
+        "case_ids": [
+          "capacity-32704-c2-00",
+          "capacity-32704-c2-01"
+        ],
+        "wall_seconds": 10.613940127193928,
+        "success": 2,
+        "failures": 0,
+        "output_tokens_per_second": 12.059612025891477,
+        "mean_ttft_seconds": 6.422210254706442,
+        "mean_tpot_seconds": 0.06139505911795866,
+        "mean_e2e_seconds": 10.29038997925818
+      },
+      {
+        "name": "capacity-32704-c4",
+        "kind": "capacity",
+        "concurrency": 4,
+        "case_ids": [
+          "capacity-32704-c4-00",
+          "capacity-32704-c4-01",
+          "capacity-32704-c4-02",
+          "capacity-32704-c4-03"
+        ],
+        "wall_seconds": 23.090934675186872,
+        "success": 4,
+        "failures": 0,
+        "output_tokens_per_second": 11.086601889489266,
+        "mean_ttft_seconds": 12.740383865311742,
+        "mean_tpot_seconds": 0.10659770850860883,
+        "mean_e2e_seconds": 19.45629741391167
+      }
+    ],
+    "pyramidkv": [
+      {
+        "name": "capacity-32704-c1",
+        "kind": "capacity",
+        "concurrency": 1,
+        "case_ids": [
+          "capacity-32704-c1-00"
+        ],
+        "wall_seconds": 3.996183715760708,
+        "success": 1,
+        "failures": 0,
+        "output_tokens_per_second": 16.015279714890948,
+        "mean_ttft_seconds": 3.264906642958522,
+        "mean_tpot_seconds": 0.010267083784417501,
+        "mean_e2e_seconds": 3.911964152008295
+      },
+      {
+        "name": "capacity-32704-c2",
+        "kind": "capacity",
+        "concurrency": 2,
+        "case_ids": [
+          "capacity-32704-c2-00",
+          "capacity-32704-c2-01"
+        ],
+        "wall_seconds": 15.399901745840907,
+        "success": 2,
+        "failures": 0,
+        "output_tokens_per_second": 8.311741341763385,
+        "mean_ttft_seconds": 6.318416250869632,
+        "mean_tpot_seconds": 0.09990361346197979,
+        "mean_e2e_seconds": 12.612644478678703
+      },
+      {
+        "name": "capacity-32704-c4",
+        "kind": "capacity",
+        "concurrency": 4,
+        "case_ids": [
+          "capacity-32704-c4-00",
+          "capacity-32704-c4-01",
+          "capacity-32704-c4-02",
+          "capacity-32704-c4-03"
+        ],
+        "wall_seconds": 24.19752282835543,
+        "success": 4,
+        "failures": 0,
+        "output_tokens_per_second": 10.579595350149273,
+        "mean_ttft_seconds": 13.050190351903439,
+        "mean_tpot_seconds": 0.11954401597558033,
+        "mean_e2e_seconds": 20.581743229180574
+      }
+    ]
+  },
+  "counter_deltas": {
+    "baseline": {
+      "num_preemptions": 0.0,
+      "spec_decode_num_draft_tokens": 12049.0,
+      "spec_decode_num_accepted_tokens": 10832.0
+    },
+    "pyramidkv": {
+      "num_preemptions": 0.0,
+      "spec_decode_num_draft_tokens": 12549.0,
+      "spec_decode_num_accepted_tokens": 10528.0
+    }
+  }
+}

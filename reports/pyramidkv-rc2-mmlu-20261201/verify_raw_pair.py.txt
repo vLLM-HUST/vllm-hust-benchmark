@@ -1,0 +1,190 @@
+"""Recompute candidate results from local raw requests, streams and receipts."""
+
+import json
+import re
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import run_mmlu_pair as serving
+
+mmlu = serving.mmlu
+evaluator = mmlu.load_module(serving.source / "scripts/qwen35/evaluate.py", "evaluation")
+analyzer = mmlu.load_module(
+    serving.source / "scripts/qwen35/analyze_evaluation.py", "analysis"
+)
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def verify_streams(directory, cases):
+    rows = load(directory / "results.json")
+    planned = {row["case_id"]: row for row in cases}
+    key_set = {row["case_id"] for row in rows}
+    require(len(rows) == len(planned) and key_set == planned.keys(), "Case coverage differs")
+    require(len({r["request_id"] for r in rows}) == len(rows), "Duplicate request identity")
+    for row in rows:
+        key = row["case_id"]
+        case = planned[key]
+        request = load(directory / f"requests/{key}.request.json")
+        expected = {
+            "model": "qwen35-pyramidkv", "prompt": case["prompt"],
+            "max_tokens": case["max_tokens"], "ignore_eos": case["ignore_eos"],
+            "temperature": 0, "seed": 17, "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        if "cache_salt" in case:
+            expected["cache_salt"] = case["cache_salt"]
+        require(request == expected, f"{key}: submitted payload differs from frozen plan")
+        require(load(directory / f"requests/{key}.json") == row, f"{key}: record changed")
+        require(row["http_status"] == 200 and row["success"], f"{key}: request failed")
+
+        payloads = [
+            line[6:] for line in (directory / f"requests/{key}.sse").read_bytes().splitlines()
+            if line.startswith(b"data: ")
+        ]
+        require(payloads[-1:] == [b"[DONE]"] and payloads.count(b"[DONE]") == 1,
+                f"{key}: missing or duplicate end of stream")
+        events = [json.loads(line) for line in payloads[:-1]]
+        require({event["id"] for event in events} == {row["request_id"]},
+                f"{key}: mismatched stream identity")
+        choices = [choice for event in events for choice in event.get("choices", [])]
+        require("".join(c.get("text", "") for c in choices) == row["output"],
+                f"{key}: response changed")
+        require([c["finish_reason"] for c in choices if c.get("finish_reason")]
+                == [row["finish_reason"]], f"{key}: finish reason differs")
+        usage = [event["usage"] for event in events if event.get("usage")]
+        require(usage == [row["usage"]], f"{key}: usage differs")
+        require(row["usage"]["prompt_tokens"] == len(case["prompt"]),
+                f"{key}: server prompt length differs")
+        require(row["prompt_sha256"] == mmlu.sha(
+            json.dumps(case["prompt"], separators=(",", ":")).encode()
+        ), f"{key}: recorded prompt hash differs")
+        if case["kind"] == "quality":
+            require(row["qa_f1"] == evaluator.qa_f1(row["output"], case["answers"]),
+                    f"{key}: exact F1 does not match the frozen scorer")
+
+    metrics = (directory / "metrics-after.txt").read_text()
+    for name in ("running", "waiting"):
+        values = re.findall(rf"^vllm:num_requests_{name}(?:\{{[^\n]*\}})? (\S+)$", metrics, re.M)
+        require(bool(values) and all(float(value) == 0 for value in values),
+                f"{directory}: service did not drain {name} requests")
+    return rows
+
+
+def check_lifecycle(root, name):
+    after = (root / (name + "-device-after.txt")).read_text()
+    before = (root / (name + "-device-before.txt")).read_text()
+    active = r"^\|\s*(5|7)\s+0\s+(\d+)\s+"
+    require(set(re.findall(active, after, re.M)) == set(re.findall(active, before, re.M)),
+            f"{name}: worker release differs from pre-run device processes")
+    require(load(root / (name + "-exit.json"))["exit_code"] == 0, f"{name}: launch exit status")
+
+
+def verify_mmlu():
+    root = serving.root
+    plan = root / "plan"
+    contract, cases = mmlu.load_plan(plan)
+    paired = root / "paired"
+    rows = []
+    for arm in ("B0", "B1"):
+        rows.append(verify_streams(paired / arm, cases))
+        check_lifecycle(paired, arm)
+        serving.validate_logs(paired / f"{arm}-lifecycle.log", arm)
+
+    def validate(identity, frozen, arm):
+        # The evidence retains each actual activation value. The historical
+        # analyzer's generic comparison must ignore the standalone treatment.
+        serving.verify_activation(identity, frozen, arm)
+        identity["environment"].pop(serving.enabled_key)
+
+    mmlu.validate_activation = validate
+    mmlu.analyze(SimpleNamespace(
+        plan=plan, pyramidkv_repo=serving.source, root=paired,
+        output=paired / "comparison-standalone.json",
+    ))
+    comparison = load(paired / "comparison-standalone.json")
+    summary = {
+        "schema": "pyramidkv-mmlu-rc2-verification/v1",
+        "contract_sha256": comparison["contract_sha256"],
+        "full_prompt_count": contract["full_test_count"],
+        "full_eligible_count": contract["full_eligible_tasks"],
+        "verified_streams": sum(map(len, rows)),
+        "paired_predictions_equal": sum(
+            left["prediction"] == right["prediction"]
+            for left, right in zip(
+                comparison["arms"]["B0"]["quality"]["outcomes"],
+                comparison["arms"]["B1"]["quality"]["outcomes"], strict=True
+            )
+        ),
+        "paired_outputs_equal": sum(
+            left["output"] == right["output"] for left, right in zip(*rows, strict=True)
+        ),
+        "accuracy_change_percentage_points": comparison["accuracy_change_percentage_points"],
+        "arms": {
+            arm: {
+                **value["quality"],
+                "scheduler_commits": len(value["compression"]["transactions"]),
+                "worker_acks": sum(
+                    len(row["acknowledged_tp_ranks"]) for row in value["compression"]["transactions"]
+                ),
+            }
+            for arm, value in comparison["arms"].items()
+        },
+    }
+    mmlu.save(root / "verification.json", summary)
+    print(json.dumps({k: v for k, v in summary.items() if k != "arms"}, indent=2))
+
+
+def verify_longbench():
+    root = serving.root.parent / "longbench-rc2"
+    plan = root / "plan"
+    cases, _, _ = evaluator.load_plan(plan, None, False)
+    frozen = load(root / "contract.json")
+    result_path = root / "analysis.json"
+    analysis = load(result_path)
+    for name, digest in frozen["plan_sha256"].items():
+        mmlu.checked(plan / name, digest)
+    total = 0
+    checks = {}
+    by_id = {}
+    for arm, name in (("B0", "baseline"), ("B1", "pyramidkv")):
+        rows = verify_streams(root / name, cases)
+        total += len(rows)
+        by_id[name] = {row["case_id"]: row for row in rows}
+        check_lifecycle(root, name)
+        serving.verify_activation(load(root / (name + "-launch.json")), frozen, arm)
+        log = (root / f"{name}-server.log").read_text()
+        receipt = analyzer.transactions(log, rows, arm == "B1")
+        require(receipt["verified"], f"{arm}: transaction check failed: {receipt['errors']}")
+        require(receipt == analysis["arms"][name]["compression"], f"{arm}: analysis changed")
+        commits = len(receipt["transactions"])
+        acks = sum(len(row["acknowledged_tp_ranks"]) for row in receipt["transactions"])
+        require(log.count("scheduler commit request_id=") == commits, f"{arm}: unexpected commits")
+        require(log.count("worker commit acknowledged request_id=") == acks, f"{arm}: unexpected ACKs")
+        checks[arm] = {"requests": len(rows), "scheduler_commits": commits, "worker_acks": acks}
+    expected_quality = analyzer.quality_summary(by_id)
+    require(analysis["quality"] == expected_quality, "Aggregate F1 differs from verified raw rows")
+    quality = {
+        "scope": "One 8-GiB graph-mode pair with 300 frozen quality cases per arm",
+        "contract_sha256": mmlu.sha((root / "contract.json").read_bytes()),
+        "verified_streams": total,
+        "arms": checks,
+        "quality": analysis["quality"],
+        "performance_relative_changes": analysis["performance_relative_changes"],
+        "capacity": {n: a["capacity"] for n, a in analysis["arms"].items()},
+        "counter_deltas": {n: a["counter_deltas"] for n, a in analysis["arms"].items()},
+    }
+    mmlu.save(root / "verification.json", quality)
+    print(json.dumps(quality["arms"], indent=2))
+
+
+if __name__ == "__main__":
+    {"mmlu": verify_mmlu, "longbench": verify_longbench}[sys.argv[1]]()
