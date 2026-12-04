@@ -29,6 +29,11 @@
 [Ray Serve LLM 限流层的 SWE-bench Verified 实测](reports/swe-thunderagent-9455/README.md)比较相同模型副本上的限流层开关，并收录官方测试判分、逐轮首
 token 延迟和 KV 容量采样。
 
+## 四卡 SWE-bench Lite 并发曲线（2026-11-30）
+
+[四卡并发扫描与逐组证据](reports/swe-four-a6000-concurrency/README.md)收录原生 vLLM 和限流层的反序配对、吞吐、首 token P95、逐卡 KV
+指标与复算材料。
+
 ## DiffSpec 本轮补证（2026-11-15）
 
 [合并版功能回归与历史原生 Eagle3 配对](reports/tech-outcomes-20261117/diffspec/README.md)：固定 #11 的两真实请求加受控
