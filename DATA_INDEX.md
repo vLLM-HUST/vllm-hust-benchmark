@@ -24,6 +24,11 @@
 
 [直连与默认限流层的固定配对](reports/controller-35b-two-devbox-20261125/README.md)保留冻结输入、逐请求记录和分层图。
 
+## 9455 上的 ThunderAgent 实际修复任务
+
+[Ray Serve LLM 限流层的 SWE-bench Verified 实测](reports/swe-thunderagent-9455/README.md)比较相同模型副本上的限流层开关，并收录官方测试判分、逐轮首
+token 延迟和 KV 容量采样。
+
 ## DiffSpec 本轮补证（2026-11-15）
 
 [合并版功能回归与历史原生 Eagle3 配对](reports/tech-outcomes-20261117/diffspec/README.md)：固定 #11 的两真实请求加受控
