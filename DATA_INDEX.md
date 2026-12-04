@@ -230,7 +230,7 @@ GenNova 与 GenNova Autotune 产品级独立结果已迁往
 - **Split-Batch 缺失原件：**
   [可用性审计](archive/mod-git-20261022/split-probe-recovery/local-reference-audit.json)。 33
   处旧引用仍不可回验，停止重复追索；新实验不能回填成旧原件恢复。恢复/补测是否继续以
-  [#326 的最新决定](https://github.com/vLLM-HUST/vllm-hust-benchmark/issues/326)为准，旧计划不是执行授权。
+  [#326 的最新决定](https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/issues/326)为准，旧计划不是执行授权。
 
 - **当前验收标准：** [README 的 Current Delivery Contract](README.md#current-delivery-contract)，
   [公开目标](docs/OFFICIAL_TARGETS.zh-CN.md)；历史规格不能覆盖当前权威契约。
