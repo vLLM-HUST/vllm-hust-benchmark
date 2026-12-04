@@ -1,0 +1,161 @@
+{
+  "contract": "pyramidkv-rc2-longbench-quality-and-serving-8gib-single-pair-v1",
+  "plan_sha256": {
+    "cases.json": "c91d71792a97c29e789e33fa2ee7d46c556db53c4082c107764a5a46081c20cf",
+    "groups.json": "7e075644429751322622ee0a3bbcff09c9a82f73a8b81803c24f6e4f849c28bd",
+    "manifest.json": "fd54f6f7dfb8df5f4ed180c0a41d584ed870001d881a969d93339603c5aa98fd"
+  },
+  "plan_reference": "benchmark rc1 private-reconstruction.json at 5beebde98d8f2aad20becb2e9e5c17b07f9e5cf9",
+  "dataset_revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+  "reference_revision": "2e00731f8d0bff23dc4325161044d0ed8af94c1e",
+  "quality_gate": {
+    "max_mean_loss_f1_points": 3,
+    "max_per_task_loss_f1_points": 5
+  },
+  "runtime": {
+    "command": [
+      "python",
+      "-m",
+      "vllm.entrypoints.cli.main",
+      "serve",
+      "/models/Qwen3.5-35B-A3B",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18092",
+      "--served-model-name",
+      "qwen35-pyramidkv",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--worker-cls",
+      "vllm_ascend_pyramidkv.adapter.host_worker.PyramidKVHostWorker",
+      "--dtype",
+      "bfloat16",
+      "--max-model-len",
+      "32768",
+      "--max-num-seqs",
+      "4",
+      "--max-num-batched-tokens",
+      "4096",
+      "--gpu-memory-utilization",
+      "0.9",
+      "--kv-cache-memory-bytes",
+      "8589934592",
+      "--seed",
+      "17",
+      "--enable-prefix-caching",
+      "--mamba-cache-mode",
+      "align",
+      "--enable-chunked-prefill",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--additional-config",
+      "{\"enable_cpu_binding\":false}",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--compilation-config",
+      "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"cudagraph_capture_sizes\":[3,6,12],\"max_cudagraph_capture_size\":12}",
+      "--speculative-config",
+      "{\"method\":\"mtp\",\"num_speculative_tokens\":2}",
+      "--generation-config",
+      "vllm"
+    ],
+    "environment": {
+      "VLLM_ASCEND_PYRAMIDKV_EXPERIMENTAL_MTP2": "1",
+      "VLLM_ASCEND_PYRAMIDKV_BATCHED_METADATA": "1",
+      "VLLM_ASCEND_PYRAMIDKV_QWEN_GDN_LIST_COMPAT": null,
+      "VLLM_ASCEND_KVCOMPRESS_ENABLED": null,
+      "VLLMHUST_EXT_ENABLED_BUNDLES": null,
+      "ASCEND_RT_VISIBLE_DEVICES": "0,1",
+      "VLLM_PLUGINS": "ascend,ascend_model,ascend_model_loader,ascend_kv_connector,ascend_pyramidkv",
+      "VLLM_VERSION": "0.25.1",
+      "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+      "HF_HUB_OFFLINE": "1",
+      "TASK_QUEUE_ENABLE": "1",
+      "OMP_NUM_THREADS": "4",
+      "TORCHINDUCTOR_AUTOGRAD_CACHE": "0",
+      "PYTHONHASHSEED": "0"
+    },
+    "method_config_sha256": "ad8044e80245ba85763b46747cc56d49ea6fae918fd124c1d95bd7e6d8f1aeca",
+    "model_revision": "59d61f3ce65a6d9863b86d2e96597125219dc754",
+    "container_image_digest": "unavailable in the running container",
+    "sources": {
+      "vllm": "d0f22d2bda562156e4dbf433ce645e1769b4f804",
+      "vllm-ascend": "03766ac696fde5ab1980d80ca0b8543d3580c989",
+      "pyramidkv_release": "3db81efc6a3ff9c7e1a5f63d9b890e20e4f687c6",
+      "pyramidkv_wheel_sha256": "5392b2a8afa971cf0af1b9928d693ab80a71976256de87e7f85b5f9c3a4819be",
+      "launcher_sha256": "b43e589271615627052323137f39b79e600182a7156f133c73d6f51783701f36",
+      "run_pair_sha256": "d1e0efd68686fe03a9d23376aedad7560dff9668f7764f0b0d4b463961fc1b26",
+      "cann": "9.1.0"
+    },
+    "packages": {
+      "vllm": "0.23.0+empty",
+      "vllm-ascend": "0.23.0.post1",
+      "vllm-ascend-pyramidkv-hust": "0.4.0rc2.dev0",
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post4",
+      "triton-ascend": "3.2.2",
+      "transformers": "5.14.1",
+      "tokenizers": "0.22.2",
+      "pyarrow": "19.0.1",
+      "numpy": "1.26.4"
+    },
+    "python": "3.12.13",
+    "hardware": {
+      "chip": "Ascend 910B2",
+      "physical_devices": [
+        5,
+        7
+      ],
+      "logical_devices": [
+        0,
+        1
+      ],
+      "precision": "BF16",
+      "tensor_parallelism": 2,
+      "board_background": "Existing low-duty keepalive on device 5; no latency claim"
+    },
+    "profile": "FULL_AND_PIECEWISE, MTP2, 32768 tokens, 8 GiB KV/worker, aligned 1368/beta2",
+    "startup_limits_seconds": [
+      720,
+      720
+    ],
+    "evaluation_limit_seconds_per_arm": 1500
+  },
+  "client_command": {
+    "B0": [
+      "/tmp/pyramidkv-issue-audit/run-env/bin/python",
+      "/tmp/pyramidkv-issue-audit/rc2-src/scripts/qwen35/evaluate.py",
+      "run",
+      "--plan",
+      "/root/workspace/pyramidkv-issue-evidence-20261201/longbench-rc2/plan",
+      "--output",
+      "/root/workspace/pyramidkv-issue-evidence-20261201/longbench-rc2/baseline",
+      "--arm",
+      "baseline",
+      "--base-url",
+      "http://127.0.0.1:18092"
+    ],
+    "B1": [
+      "/tmp/pyramidkv-issue-audit/run-env/bin/python",
+      "/tmp/pyramidkv-issue-audit/rc2-src/scripts/qwen35/evaluate.py",
+      "run",
+      "--plan",
+      "/root/workspace/pyramidkv-issue-evidence-20261201/longbench-rc2/plan",
+      "--output",
+      "/root/workspace/pyramidkv-issue-evidence-20261201/longbench-rc2/pyramidkv",
+      "--arm",
+      "pyramidkv",
+      "--base-url",
+      "http://127.0.0.1:18092"
+    ]
+  },
+  "runner_sha256": "46b02cb9b72357703d2046adb05b5c5f7a0df772d76b94e65814e691efd0d5e4",
+  "analysis_sha256": "b35901ccf819f26694119636db79d7b9d8d7a133cb512b5eda9ab01cfe5bc3f0",
+  "driver_sha256": "3f64af20e01f3aed7387c38f0e15ecd25d48ee2b2f707f42b0f942eb0cc2f5f5",
+  "startup_timeout_seconds": 720,
+  "evaluation_timeout_seconds": 2200,
+  "scope": "One 8-GiB graph/MTP2 pair. The 300-case LongBench QA subset and bounded capacity points are regression evidence. Timing is descriptive, with an existing keepalive on device 5. There is no 2-GiB run or repeatability estimate."
+}

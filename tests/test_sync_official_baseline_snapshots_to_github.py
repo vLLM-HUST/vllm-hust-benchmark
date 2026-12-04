@@ -406,7 +406,7 @@ def test_sync_official_baseline_snapshots_to_github_pushes_and_is_idempotent(
     assert github_values["GITHUB_SNAPSHOT_SYNC_VERIFICATION"] == "verified"
     assert (
         github_values["GITHUB_SNAPSHOT_SYNC_REPO"]
-        == "vLLM-HUST" + "/vllm-hust-benchmark"
+        == "vLLM-HUST/llm-workloads-and-benchmarks"
     )
     assert github_values["GITHUB_SNAPSHOT_SYNC_BRANCH"] == "main"
     assert github_values["GITHUB_SNAPSHOT_SYNC_SNAPSHOT_PATH"] == (
