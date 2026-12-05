@@ -1,0 +1,955 @@
+{
+  "controller_commit": "46469d653bd0ce04c326cd39691b123e34375ff1",
+  "controller_repository": "https://github.com/vLLM-HUST/concur-controller",
+  "ride_entry_point": "concur = concur_controller.adapter:Adapter",
+  "installed_concur_artifact_sha256": {
+    "prometheus_text_format.py": "618431f90c075cddcd24fb559b471840cfb813152bfc1ca6151ab1a3cb7daed3",
+    "adapter.py": "cf470e8578864de97b37e26b4941f4d4d229ae6b2ecf30df9116ae58a4be84d9",
+    "__main__.py": "e266a657d1aea9ae91cd0b7568e0d83da6bc278a76808816752f9dcd824b838b",
+    "policy.py": "55e1b8b39f9d57c238e9674f31c604a4b4d4f257c6ce8174b8cf7fb0e87ff4e7",
+    "control_api.py": "13d8a66fccf6eee4cf91f2c69b9eecd32ade86b6b77bd848eafa6d739999f081",
+    "managed.py": "ab3b8ab3b2c41d6d0f39a94206a377a3255df2e5fc75a562356a54bc33315af1",
+    "membership.py": "d255a126ea6827638c1ef9053022e60504e546fa4c85711f29e49c8b95643f00",
+    "__init__.py": "afb3d293f2031b9a4f8df05c2c9308b81ae482ee7a2c68bf6b2a0b035914032e",
+    "application.py": "d3a72dd5cedc2c67ecbbecd15703532f42b353a6bf7af59939afaa52b0c25898"
+  },
+  "manifest_sha256": "78be1cfeefe50413d96eeefb71dccdf62b52c7a865f2db353f6eea0aa956dd3e",
+  "stats_columns": [
+    "strategy",
+    "programs",
+    "requests",
+    "makespan_s",
+    "p50_p95_s",
+    "prefill_tokens",
+    "cross_round_hit_rate",
+    "output_tokens_s"
+  ],
+  "stats": [
+    [
+      "Native vLLM",
+      32,
+      384,
+      "796.77",
+      "774.56 / 796.06",
+      "5,035,648",
+      "16.90%",
+      "30.84"
+    ],
+    [
+      "CONCUR-Tuned",
+      32,
+      384,
+      "579.74",
+      "433.42 / 579.58",
+      "884,736",
+      "87.23%",
+      "42.39"
+    ],
+    [
+      "ThunderAgent",
+      32,
+      384,
+      "767.70",
+      "716.15 / 767.32",
+      "4,244,864",
+      "30.30%",
+      "32.01"
+    ]
+  ],
+  "source_paths": {
+    "original-300s": "positive-case/raw",
+    "native-and-tuned-300s": "concur-tuned/raw",
+    "native-and-tuned-complete": "concur-tuned/full",
+    "thunderagent-complete": "concur-tuned/thunderagent-14b"
+  },
+  "evidence_files": [
+    {
+      "path": "runs/original-300s/concur/controller/controller-events.jsonl",
+      "source": "positive-case/raw/concur/controller/controller-events.jsonl",
+      "sha256": "9c88c7266098beac538c4b256d94bb86bf60f9161d3a9b7ccb4f858d56b6221f",
+      "bytes": 359705
+    },
+    {
+      "path": "runs/original-300s/concur/controller/controller.json",
+      "source": "positive-case/raw/concur/controller/controller.json",
+      "sha256": "b1d6b73a0acfad86f0a5a6276d15eaf7bdce2b9dc460be5e17afbf6d941adec3",
+      "bytes": 582
+    },
+    {
+      "path": "runs/original-300s/concur/controller/controller.log",
+      "source": "positive-case/raw/concur/controller/controller.log",
+      "sha256": "060114b331aa107f637aba884eaa3a48cda7c7501acfd5d8ccf5c9cf96768abf",
+      "bytes": 197
+    },
+    {
+      "path": "runs/original-300s/concur/controller/identity.json",
+      "source": "positive-case/raw/concur/controller/identity.json",
+      "sha256": "508be07672411bcdfba715cfb38961b337de4441ec9e41ff2d0b8c084ab46f01",
+      "bytes": 2271
+    },
+    {
+      "path": "runs/original-300s/concur/controller/model.json",
+      "source": "positive-case/raw/concur/controller/model.json",
+      "sha256": "d6c59e7579da039da0474bcf5e09ec50f50659e2b2f8543d008aa94c4b327e3c",
+      "bytes": 307
+    },
+    {
+      "path": "runs/original-300s/concur/controller/observer-source.json",
+      "source": "positive-case/raw/concur/controller/observer-source.json",
+      "sha256": "f22d57a57f0aabd6de12cd9856b8cc3af86da5dccff2b1d3d48a2d6bc2f30ab4",
+      "bytes": 83
+    },
+    {
+      "path": "runs/original-300s/concur/measurement/after.prom",
+      "source": "positive-case/raw/concur/measurement/after.prom",
+      "sha256": "c09aa6d24dd326621434a0d3c59266f2555e7e17fef302f5a7f7c95f8b2cbd91",
+      "bytes": 56184
+    },
+    {
+      "path": "runs/original-300s/concur/measurement/before.prom",
+      "source": "positive-case/raw/concur/measurement/before.prom",
+      "sha256": "49ca1050c6f16a24f130fa989c0470e14c1f5b840d5728433d798b792b42790b",
+      "bytes": 55776
+    },
+    {
+      "path": "runs/original-300s/concur/measurement/driver/program_events.jsonl",
+      "source": "positive-case/raw/concur/measurement/driver/program_events.jsonl",
+      "sha256": "50fbd01efd5f95751257a019c0818b162d5023654f9b361a88085afc622837b2",
+      "bytes": 2080535
+    },
+    {
+      "path": "runs/original-300s/concur/measurement/engine.jsonl.gz",
+      "source": "positive-case/raw/concur/measurement/engine.jsonl.gz",
+      "sha256": "1239e61326b9fe3eec091e8c6219079347b26d7fef3be4f7765296af99798f53",
+      "bytes": 1541098
+    },
+    {
+      "path": "runs/original-300s/concur/terminal.json",
+      "source": "positive-case/raw/concur/terminal.json",
+      "sha256": "8b3e206f79f7e46f57f2b87699723b6015da04fee69406b06e8246fa0979d7e1",
+      "bytes": 51
+    },
+    {
+      "path": "runs/original-300s/engine/engine.log",
+      "source": "positive-case/raw/engine/engine.log",
+      "sha256": "17f7fa95fc3c654c6411443d2794b496c5a2a89b2bc0ded8795b135b4308245c",
+      "bytes": 141595
+    },
+    {
+      "path": "runs/original-300s/engine/job.json",
+      "source": "positive-case/raw/engine/job.json",
+      "sha256": "e0d1626a1ec8c85fbc46684efcc4c6f66ec693253ed00e58dfee1cec51562d01",
+      "bytes": 43
+    },
+    {
+      "path": "runs/original-300s/engine/npu.jsonl",
+      "source": "positive-case/raw/engine/npu.jsonl",
+      "sha256": "7b3d1c071f24b3785a7f69b00e55a026e537b37913b40bd737ee0aace97f42a6",
+      "bytes": 101313
+    },
+    {
+      "path": "runs/original-300s/engine/ready.json",
+      "source": "positive-case/raw/engine/ready.json",
+      "sha256": "fae78b6468c85ea67fe0440e351d109d009b267d9f67264c5a9e8d14d441b7cc",
+      "bytes": 306
+    },
+    {
+      "path": "runs/original-300s/engine/release.json",
+      "source": "positive-case/raw/engine/release.json",
+      "sha256": "1316b5095483c734108c1295e7a081c0561a8cf4a40d0cfc8d30c8461a409b0c",
+      "bytes": 790
+    },
+    {
+      "path": "runs/original-300s/engine/runtime.json",
+      "source": "positive-case/raw/engine/runtime.json",
+      "sha256": "51b7f5b341db860e7481ba3f9f606cea3a46ca89654e3fc0dd4755206c3c0628",
+      "bytes": 10457
+    },
+    {
+      "path": "runs/original-300s/engine/spec.json",
+      "source": "positive-case/raw/engine/spec.json",
+      "sha256": "8d21cb9ef550b79f065a9857e67193972a96616bca3ac3afe70f4a184665d2e4",
+      "bytes": 915
+    },
+    {
+      "path": "runs/original-300s/gate.json",
+      "source": "positive-case/raw/gate.json",
+      "sha256": "e9890c66f9acc308487fdfe7fa364e03a2e2e76af874059f3f908f40b4a72a75",
+      "bytes": 295
+    },
+    {
+      "path": "runs/original-300s/launcher.log",
+      "source": "positive-case/raw/launcher.log",
+      "sha256": "db9555c83293c025f4c60f0b426f853a18c0401e30077dc162c5d7eb9d17a140",
+      "bytes": 1272
+    },
+    {
+      "path": "runs/original-300s/launcher.pid",
+      "source": "positive-case/raw/launcher.pid",
+      "sha256": "af47d633fd7b021370c1e508b69df8586d3a1258133c41a32972ba6e64d94899",
+      "bytes": 4
+    },
+    {
+      "path": "runs/original-300s/manifest.json.gz",
+      "source": "positive-case/raw/manifest.json.gz",
+      "sha256": "8c679e559c98980b0ac24a66a85e60b969f08a4f7833f2cf9f15a0b894e9f0c0",
+      "bytes": 1871099
+    },
+    {
+      "path": "runs/original-300s/model.json",
+      "source": "positive-case/raw/model.json",
+      "sha256": "16208d6775e3b627c7cd459c4cd0ea9920a5f73558014814e87e1818454eb78a",
+      "bytes": 658
+    },
+    {
+      "path": "runs/original-300s/pool.json",
+      "source": "positive-case/raw/pool.json",
+      "sha256": "82269e745e9c3dbf979afb8c95ee747c760af49f7dc3b4a48e53d3d54776f5e1",
+      "bytes": 276
+    },
+    {
+      "path": "runs/original-300s/preflight.json",
+      "source": "positive-case/raw/preflight.json",
+      "sha256": "1b6b061b16007fcfeffc5ff458483ab3193f33294e48d2ac370edc42faed6f85",
+      "bytes": 28
+    },
+    {
+      "path": "runs/original-300s/probe/after.prom",
+      "source": "positive-case/raw/probe/after.prom",
+      "sha256": "b09c2e9995767ab2e6121ec1fcb60d46cbec267bec69121dcbb3b4c64dd283ab",
+      "bytes": 55763
+    },
+    {
+      "path": "runs/original-300s/probe/before.prom",
+      "source": "positive-case/raw/probe/before.prom",
+      "sha256": "b8dca853721ccf68af94ea6d36d193cec59163e6071e5e55e86ecce33b5a2f8a",
+      "bytes": 54318
+    },
+    {
+      "path": "runs/original-300s/probe/driver/program_events.jsonl",
+      "source": "positive-case/raw/probe/driver/program_events.jsonl",
+      "sha256": "774475c25e5d87635081f4f51cc92256a466767e1e2a44b61ffb0b558e959723",
+      "bytes": 19079
+    },
+    {
+      "path": "runs/original-300s/probe/driver/summary.json",
+      "source": "positive-case/raw/probe/driver/summary.json",
+      "sha256": "094abfbda3a0b9715e75bd5c54d71043db240059e9cf65505c65440ef951b396",
+      "bytes": 1082
+    },
+    {
+      "path": "runs/original-300s/probe/engine.jsonl.gz",
+      "source": "positive-case/raw/probe/engine.jsonl.gz",
+      "sha256": "9fa825fa69001c3b1e21306dff510748c59579d5a6d817e6adddbe1a3c57fc48",
+      "bytes": 275028
+    },
+    {
+      "path": "runs/original-300s/probe/metric-boundary.json",
+      "source": "positive-case/raw/probe/metric-boundary.json",
+      "sha256": "d8d0eb7df030f061facdd7959fbcbac0fd1a22403c8ea4a1cdcdba5d3e5702dc",
+      "bytes": 59
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/controller/controller-events.jsonl",
+      "source": "concur-tuned/raw/concur-tuned/controller/controller-events.jsonl",
+      "sha256": "ee10cb5294408a2b66cfd9d40378c4a2ac602e8c4497b2bebbaa2b7be80b5859",
+      "bytes": 353507
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/controller/controller.json",
+      "source": "concur-tuned/raw/concur-tuned/controller/controller.json",
+      "sha256": "fa54d912271c0f2312741c837fe0464336e50a22c9f3f34a790c618f95900389",
+      "bytes": 595
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/controller/controller.log",
+      "source": "concur-tuned/raw/concur-tuned/controller/controller.log",
+      "sha256": "5bc2b622c0cc32fc36e494c48375b482c0eee06aae053ca93b797fa735391e04",
+      "bytes": 198
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/controller/identity.json",
+      "source": "concur-tuned/raw/concur-tuned/controller/identity.json",
+      "sha256": "a9efff3a5473f7b204b3d356e107bde805e8ec7c57c959e50f59cdebfde4b54d",
+      "bytes": 2277
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/controller/model.json",
+      "source": "concur-tuned/raw/concur-tuned/controller/model.json",
+      "sha256": "390e526d29a14eae50d44dd299890a9fd068bdde5381568c60eb295728d771a5",
+      "bytes": 307
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/controller/observer-source.json",
+      "source": "concur-tuned/raw/concur-tuned/controller/observer-source.json",
+      "sha256": "026b3ff65efb3df7470e5824092b83724d7c3378b0046e0f79603048b9902fb8",
+      "bytes": 83
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/measurement/after.prom",
+      "source": "concur-tuned/raw/concur-tuned/measurement/after.prom",
+      "sha256": "7b9e8c23cf622c742e9101bb7507321b3040f2f290230e500bf4b81c0f44f737",
+      "bytes": 56254
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/measurement/before.prom",
+      "source": "concur-tuned/raw/concur-tuned/measurement/before.prom",
+      "sha256": "b8f720a7ff9324adcc34cfac516e5c6952af7be85c6fbf5010539f4d7d9102bb",
+      "bytes": 56170
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/measurement/driver/program_events.jsonl",
+      "source": "concur-tuned/raw/concur-tuned/measurement/driver/program_events.jsonl",
+      "sha256": "e3b8b93a01b7637d41d84ab5b81470e7b6516a7735a5ef8a92284b8fc3df2704",
+      "bytes": 1649830
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/measurement/engine.jsonl.gz",
+      "source": "concur-tuned/raw/concur-tuned/measurement/engine.jsonl.gz",
+      "sha256": "50b5f365214fa09a43c325d512a6238f1702611d65b6970e4b54b8d5da93575c",
+      "bytes": 1571580
+    },
+    {
+      "path": "runs/native-and-tuned-300s/concur-tuned/terminal.json",
+      "source": "concur-tuned/raw/concur-tuned/terminal.json",
+      "sha256": "8b3e206f79f7e46f57f2b87699723b6015da04fee69406b06e8246fa0979d7e1",
+      "bytes": 51
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/engine.log",
+      "source": "concur-tuned/raw/engine/engine.log",
+      "sha256": "ec45f46ff75d2374eb4e7726b6acdd35e8f4ee533b0953e73ed1176f1faf9c7c",
+      "bytes": 183133
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/job.json",
+      "source": "concur-tuned/raw/engine/job.json",
+      "sha256": "f180f8e29cdc4b570954fc03fd6b5c63dc5fcb41b2f8997850be1901cc588f2e",
+      "bytes": 43
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/npu.jsonl",
+      "source": "concur-tuned/raw/engine/npu.jsonl",
+      "sha256": "3264538dfe54139580a7e225abb74d1a3606098c2f2c509e293e6596525eb2da",
+      "bytes": 166225
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/ready.json",
+      "source": "concur-tuned/raw/engine/ready.json",
+      "sha256": "d22bed1808d57b49b74739eff250495380d0adf681bdb399526ed7186201f2a6",
+      "bytes": 306
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/release.json",
+      "source": "concur-tuned/raw/engine/release.json",
+      "sha256": "89b08237c80272005b4c573f94022fc6469b83a88fd6bd768ee1f90d32f29b53",
+      "bytes": 789
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/runtime.json",
+      "source": "concur-tuned/raw/engine/runtime.json",
+      "sha256": "69d4cbf3d7382634bf9fc8e39d56092ea76a34a12d1d6e30540bac13ec60b052",
+      "bytes": 10543
+    },
+    {
+      "path": "runs/native-and-tuned-300s/engine/spec.json",
+      "source": "concur-tuned/raw/engine/spec.json",
+      "sha256": "1f1a0f7540ae5fcb737f43ddd9b5ff4047b1def3e5848af20b0388877993b259",
+      "bytes": 915
+    },
+    {
+      "path": "runs/native-and-tuned-300s/launcher.log",
+      "source": "concur-tuned/raw/launcher.log",
+      "sha256": "2ae74f6d74f49a558b2ddf733d0d32a390c81dccf41e54a7d9f7371622c92e89",
+      "bytes": 941
+    },
+    {
+      "path": "runs/native-and-tuned-300s/launcher.pid",
+      "source": "concur-tuned/raw/launcher.pid",
+      "sha256": "5d5a4c108c8c7450f948d9e81796228b5d72d5e1d24389465c170ae0ea8608f1",
+      "bytes": 4
+    },
+    {
+      "path": "runs/native-and-tuned-300s/manifest.json.gz",
+      "source": "concur-tuned/raw/manifest.json.gz",
+      "sha256": "8c679e559c98980b0ac24a66a85e60b969f08a4f7833f2cf9f15a0b894e9f0c0",
+      "bytes": 1871099
+    },
+    {
+      "path": "runs/native-and-tuned-300s/native/controller/model.json",
+      "source": "concur-tuned/raw/native/controller/model.json",
+      "sha256": "390e526d29a14eae50d44dd299890a9fd068bdde5381568c60eb295728d771a5",
+      "bytes": 307
+    },
+    {
+      "path": "runs/native-and-tuned-300s/native/measurement/after.prom",
+      "source": "concur-tuned/raw/native/measurement/after.prom",
+      "sha256": "b15cc95f3b55872594d72fbc409c88fc9bf1de97d88cc97f2bf0bb205fe3c634",
+      "bytes": 56175
+    },
+    {
+      "path": "runs/native-and-tuned-300s/native/measurement/before.prom",
+      "source": "concur-tuned/raw/native/measurement/before.prom",
+      "sha256": "f7fc383383f29649290bf9a9e22dc1f2a7a2394b7dcfa06e20208886e3d71f76",
+      "bytes": 54321
+    },
+    {
+      "path": "runs/native-and-tuned-300s/native/measurement/driver/program_events.jsonl",
+      "source": "concur-tuned/raw/native/measurement/driver/program_events.jsonl",
+      "sha256": "203586d0736356ef627852aa5743e1c6e18d7be29cd27c142b6797a459b05ec5",
+      "bytes": 1888754
+    },
+    {
+      "path": "runs/native-and-tuned-300s/native/measurement/engine.jsonl.gz",
+      "source": "concur-tuned/raw/native/measurement/engine.jsonl.gz",
+      "sha256": "985d310a1daa58d6f8e555298eb4dc2b45fa798984d2602d5f9a3eebed43aa58",
+      "bytes": 1517006
+    },
+    {
+      "path": "runs/native-and-tuned-300s/native/terminal.json",
+      "source": "concur-tuned/raw/native/terminal.json",
+      "sha256": "8b3e206f79f7e46f57f2b87699723b6015da04fee69406b06e8246fa0979d7e1",
+      "bytes": 51
+    },
+    {
+      "path": "runs/native-and-tuned-300s/pool.json",
+      "source": "concur-tuned/raw/pool.json",
+      "sha256": "deadebd696a42090f4c58d90d46ae533f337b317f4f6cad76850f8d8c3ecd31f",
+      "bytes": 251
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/controller-events.jsonl",
+      "source": "concur-tuned/full/concur-tuned/controller/controller-events.jsonl",
+      "sha256": "30aec924da54db46f8203437e3e29a0c52f496e5d50009fe0d39e0a1384369c7",
+      "bytes": 666128
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/controller.json",
+      "source": "concur-tuned/full/concur-tuned/controller/controller.json",
+      "sha256": "5b46b426b18faaa36f67a719a95aa8bed752df385cd25eb4c39d93ff175a044f",
+      "bytes": 595
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/controller.log",
+      "source": "concur-tuned/full/concur-tuned/controller/controller.log",
+      "sha256": "f43e98c0d09636bda0d12bda3d194fbea917155975298b6a54ccffb40d1ac4a6",
+      "bytes": 197
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/drain.json",
+      "source": "concur-tuned/full/concur-tuned/controller/drain.json",
+      "sha256": "09c7d97cb4c9dcfca75acd69484190a022ba89154fd0e1f60fe0e62adf56c145",
+      "bytes": 286
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/identity.json",
+      "source": "concur-tuned/full/concur-tuned/controller/identity.json",
+      "sha256": "e784d1c3d02fa4cb95939e301aeba58e7b490bcbdd6ed1a1f161becbe5a081a0",
+      "bytes": 2277
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/model.json",
+      "source": "concur-tuned/full/concur-tuned/controller/model.json",
+      "sha256": "1924feaef629f42fdfe5132aa48664c021a19002beba0f37c289dcfaa49e910a",
+      "bytes": 307
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/controller/observer-source.json",
+      "source": "concur-tuned/full/concur-tuned/controller/observer-source.json",
+      "sha256": "026b3ff65efb3df7470e5824092b83724d7c3378b0046e0f79603048b9902fb8",
+      "bytes": 83
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/measurement/after.prom",
+      "source": "concur-tuned/full/concur-tuned/measurement/after.prom",
+      "sha256": "2a11f1dcf84459f798ecafe52ac30ff39bb979fc2c5c9e3749c10238f1dc2c4a",
+      "bytes": 56208
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/measurement/before.prom",
+      "source": "concur-tuned/full/concur-tuned/measurement/before.prom",
+      "sha256": "efea4fad8d363791aff6aaa6c23ed81b63186404686872e0e4740b6213b07890",
+      "bytes": 54318
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/measurement/driver/program_events.jsonl",
+      "source": "concur-tuned/full/concur-tuned/measurement/driver/program_events.jsonl",
+      "sha256": "2f32b472fdf5e3d3916577cc67186bef3e574840524ddcf08a503ec22eaf8032",
+      "bytes": 3407701
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/measurement/driver/summary.json",
+      "source": "concur-tuned/full/concur-tuned/measurement/driver/summary.json",
+      "sha256": "d7864ae7f0cd592d3c72e5bb93cd9605da0192c9c470bd4bc6b7c0133f555387",
+      "bytes": 1091
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/measurement/engine.jsonl.gz",
+      "source": "concur-tuned/full/concur-tuned/measurement/engine.jsonl.gz",
+      "sha256": "59264ce51f246c36b6cc9a6e97dd709f8c684bb54a3d50e83c687017cdd8da26",
+      "bytes": 2937800
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/measurement/metric-boundary.json",
+      "source": "concur-tuned/full/concur-tuned/measurement/metric-boundary.json",
+      "sha256": "e170b75eaedfeeaa9cabe6614ec155c91f2d8c4306e851bd7e84d85e3f4cf495",
+      "bytes": 63
+    },
+    {
+      "path": "runs/native-and-tuned-complete/concur-tuned/terminal.json",
+      "source": "concur-tuned/full/concur-tuned/terminal.json",
+      "sha256": "ef9ef74d752e81272fce1c0ad171fee43e91efc5f72433d60158977fafa5d9bc",
+      "bytes": 22
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/engine.log",
+      "source": "concur-tuned/full/engine/engine.log",
+      "sha256": "81a4003a0f29c2dfdd6f43d9a9cb9ded1a83f77c9dbf42f987106115fe7476ad",
+      "bytes": 335827
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/job.json",
+      "source": "concur-tuned/full/engine/job.json",
+      "sha256": "09c67524fbe2d01cdedf46964045d04997a083cecd8a950d108d3cd85a80d681",
+      "bytes": 43
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/npu.jsonl",
+      "source": "concur-tuned/full/engine/npu.jsonl",
+      "sha256": "0ef9a2c34a57ad24b18a5854e3eb031fdadd694e45924affe40a18834b38d7a2",
+      "bytes": 380293
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/ready.json",
+      "source": "concur-tuned/full/engine/ready.json",
+      "sha256": "c8d603c410fe3bbfeb7d2a848682fc1a58ffc4bf0c41784dc66e79b35c9831da",
+      "bytes": 306
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/release.json",
+      "source": "concur-tuned/full/engine/release.json",
+      "sha256": "6fcc93de8c9ef19c2d3dcc861bd615964596b6e95aa7229ef333ddfdd6ddea00",
+      "bytes": 790
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/runtime.json",
+      "source": "concur-tuned/full/engine/runtime.json",
+      "sha256": "aaa1ea4f7c0d2e2dea7bf4eef606450cccf9157fdc6c9baf9f801d5b5f4eba3b",
+      "bytes": 10543
+    },
+    {
+      "path": "runs/native-and-tuned-complete/engine/spec.json",
+      "source": "concur-tuned/full/engine/spec.json",
+      "sha256": "7a6a39103f119784ba464318197a11783086c77b2c49b22762bf1d39446d792f",
+      "bytes": 915
+    },
+    {
+      "path": "runs/native-and-tuned-complete/launcher.log",
+      "source": "concur-tuned/full/launcher.log",
+      "sha256": "90f93d4332c39f496c15a905ed92eecdcdda1e800d947ab76e5baeaa9ceb6c1d",
+      "bytes": 883
+    },
+    {
+      "path": "runs/native-and-tuned-complete/launcher.pid",
+      "source": "concur-tuned/full/launcher.pid",
+      "sha256": "5211de14b1b0a656f782d9622cd441ed0dd9fb24d13f0299d431bdad4c61e341",
+      "bytes": 4
+    },
+    {
+      "path": "runs/native-and-tuned-complete/manifest.json.gz",
+      "source": "concur-tuned/full/manifest.json.gz",
+      "sha256": "8c679e559c98980b0ac24a66a85e60b969f08a4f7833f2cf9f15a0b894e9f0c0",
+      "bytes": 1871099
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/controller/model.json",
+      "source": "concur-tuned/full/native/controller/model.json",
+      "sha256": "1924feaef629f42fdfe5132aa48664c021a19002beba0f37c289dcfaa49e910a",
+      "bytes": 307
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/measurement/after.prom",
+      "source": "concur-tuned/full/native/measurement/after.prom",
+      "sha256": "5c273a76de102887244396b1872863a465939540fbd337b78cdb798602167276",
+      "bytes": 56225
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/measurement/before.prom",
+      "source": "concur-tuned/full/native/measurement/before.prom",
+      "sha256": "115d583145fa176b5d36dd30242f1225116effe86268c3580911a47cd13f9807",
+      "bytes": 56207
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/measurement/driver/program_events.jsonl",
+      "source": "concur-tuned/full/native/measurement/driver/program_events.jsonl",
+      "sha256": "835c3bef96e176fa4e3cd6104ce50f9d832f57e43e6adda6409158269c2fa59d",
+      "bytes": 3387483
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/measurement/driver/summary.json",
+      "source": "concur-tuned/full/native/measurement/driver/summary.json",
+      "sha256": "b01a3ab028c2fb1319b82b34f54fbb8c79bced4c803a489798fa13c354e2ad56",
+      "bytes": 1078
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/measurement/engine.jsonl.gz",
+      "source": "concur-tuned/full/native/measurement/engine.jsonl.gz",
+      "sha256": "047bb34732e6d311c168acd3f9d7afd1641c8d02aceffbb17b878e4f5b70268f",
+      "bytes": 4172159
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/measurement/metric-boundary.json",
+      "source": "concur-tuned/full/native/measurement/metric-boundary.json",
+      "sha256": "e27df6c5d17f387a24f6250d446a7020a945c38ecf2fb4ca58a7f119157067ef",
+      "bytes": 65
+    },
+    {
+      "path": "runs/native-and-tuned-complete/native/terminal.json",
+      "source": "concur-tuned/full/native/terminal.json",
+      "sha256": "ef9ef74d752e81272fce1c0ad171fee43e91efc5f72433d60158977fafa5d9bc",
+      "bytes": 22
+    },
+    {
+      "path": "runs/native-and-tuned-complete/pool.json",
+      "source": "concur-tuned/full/pool.json",
+      "sha256": "deadebd696a42090f4c58d90d46ae533f337b317f4f6cad76850f8d8c3ecd31f",
+      "bytes": 251
+    },
+    {
+      "path": "runs/native-and-tuned-complete/run-config.json",
+      "source": "concur-tuned/full/run-config.json",
+      "sha256": "0bc61f07451c73f956b70078ae603c1330e71de21e50b54eec23ba2d524485f8",
+      "bytes": 149
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/engine.log",
+      "source": "concur-tuned/thunderagent-14b/engine/engine.log",
+      "sha256": "3c875efc3382377472275788185e4c232a2db34e87bd2409ddfca1669b2d4b4b",
+      "bytes": 387362
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/job.json",
+      "source": "concur-tuned/thunderagent-14b/engine/job.json",
+      "sha256": "fb0e4b98250673a52468294b836b82faa141a412b6377a61ea57a7f1111df772",
+      "bytes": 43
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/npu.jsonl",
+      "source": "concur-tuned/thunderagent-14b/engine/npu.jsonl",
+      "sha256": "26d9f545142a29662f719f98581f84ce0a3f03bbb200c56246b872dcb41cae96",
+      "bytes": 212440
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/ready.json",
+      "source": "concur-tuned/thunderagent-14b/engine/ready.json",
+      "sha256": "cc3637040d491d9189a3d05d83933bd0b87b4d944ab40592bbc316a9f04f5978",
+      "bytes": 306
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/release.json",
+      "source": "concur-tuned/thunderagent-14b/engine/release.json",
+      "sha256": "08b08cda24223232d03f1956607a949a2e3412b5893a085d817e44ff2d9d6b6e",
+      "bytes": 790
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/runtime.json",
+      "source": "concur-tuned/thunderagent-14b/engine/runtime.json",
+      "sha256": "0cd1f31c6b3eeecf536e8a6af87c6ca8945666144055f4aba04fc3f16179bc42",
+      "bytes": 10543
+    },
+    {
+      "path": "runs/thunderagent-complete/engine/spec.json",
+      "source": "concur-tuned/thunderagent-14b/engine/spec.json",
+      "sha256": "13d1e68399a2071a74a9b2509cc7b9e68eac6dffa0cfd53f8a72099b46bed07d",
+      "bytes": 915
+    },
+    {
+      "path": "runs/thunderagent-complete/launcher.log",
+      "source": "concur-tuned/thunderagent-14b/launcher.log",
+      "sha256": "cffcd8c8656f67f98616040a2bd1f99a643ef1584fcd3cd356b6d43aaaebd59d",
+      "bytes": 671
+    },
+    {
+      "path": "runs/thunderagent-complete/launcher.pid",
+      "source": "concur-tuned/thunderagent-14b/launcher.pid",
+      "sha256": "5211de14b1b0a656f782d9622cd441ed0dd9fb24d13f0299d431bdad4c61e341",
+      "bytes": 4
+    },
+    {
+      "path": "runs/thunderagent-complete/manifest.json.gz",
+      "source": "concur-tuned/thunderagent-14b/manifest.json.gz",
+      "sha256": "8c679e559c98980b0ac24a66a85e60b969f08a4f7833f2cf9f15a0b894e9f0c0",
+      "bytes": 1871099
+    },
+    {
+      "path": "runs/thunderagent-complete/pool.json",
+      "source": "concur-tuned/thunderagent-14b/pool.json",
+      "sha256": "deadebd696a42090f4c58d90d46ae533f337b317f4f6cad76850f8d8c3ecd31f",
+      "bytes": 251
+    },
+    {
+      "path": "runs/thunderagent-complete/run-config.json",
+      "source": "concur-tuned/thunderagent-14b/run-config.json",
+      "sha256": "d1dd0a77e6eb48ecdc2445f9186cd98a688ed3f33ee35d9ce5929ded8563a7ec",
+      "bytes": 139
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/controller-events.jsonl",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/controller-events.jsonl",
+      "sha256": "011142a373b3a98db0a9eef5cdc612b8d2c8ee60ba2645d63fe5bb89e3be1afb",
+      "bytes": 763137
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/controller.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/controller.json",
+      "sha256": "0511e87f7962787db4e6bb923fb60ad38b70b1fcd68793774143d684a1c07742",
+      "bytes": 602
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/controller.log",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/controller.log",
+      "sha256": "c826c49348ede1f6bacd6d03dc6bdccd57c19f7280424a0cf985a1e635c4c8a5",
+      "bytes": 362767
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/drain.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/drain.json",
+      "sha256": "0c89b7b35644a5f35340786e319e85ad3ab19bf7671b22f6e4ea20200d330402",
+      "bytes": 552
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/identity.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/identity.json",
+      "sha256": "0c6db0f05747a6d072b16e16b15a02b0c0fe14f155ba02b624ac43a775fdd227",
+      "bytes": 6814
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/model.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/model.json",
+      "sha256": "a836222c46f416ab1f3701a69e26da8ffa8fad836bc39e33b3cd69d85996161e",
+      "bytes": 307
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/controller/observer-source.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/controller/observer-source.json",
+      "sha256": "026b3ff65efb3df7470e5824092b83724d7c3378b0046e0f79603048b9902fb8",
+      "bytes": 83
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/measurement/after.prom",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/measurement/after.prom",
+      "sha256": "451d4afc4f1fc1b3df8e79e816236a06ebf178dc4cf4882995c06e275ae4c027",
+      "bytes": 56208
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/measurement/before.prom",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/measurement/before.prom",
+      "sha256": "dee5fe8e54880a0d0bc6c614c43f6a28f681db019fb04097a98e03903c7fafdd",
+      "bytes": 54317
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/measurement/driver/program_events.jsonl",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/measurement/driver/program_events.jsonl",
+      "sha256": "b6ff00577b0db05c4ac73855aaaf833c74dbbe17e8ace056dd3aa47ba9dd2405",
+      "bytes": 3396706
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/measurement/driver/summary.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/measurement/driver/summary.json",
+      "sha256": "390f6644e329bcd4cfe68223062015a476193c9cff779cf778a95a7281c83484",
+      "bytes": 1089
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/measurement/engine.jsonl.gz",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/measurement/engine.jsonl.gz",
+      "sha256": "5477986f045bdef2d16bbd775ed8a0b79d6e151d68e446c184eec9ad2ac8efcf",
+      "bytes": 3956779
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/measurement/metric-boundary.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/measurement/metric-boundary.json",
+      "sha256": "e170b75eaedfeeaa9cabe6614ec155c91f2d8c4306e851bd7e84d85e3f4cf495",
+      "bytes": 63
+    },
+    {
+      "path": "runs/thunderagent-complete/thunderagent/terminal.json",
+      "source": "concur-tuned/thunderagent-14b/thunderagent/terminal.json",
+      "sha256": "ef9ef74d752e81272fce1c0ad171fee43e91efc5f72433d60158977fafa5d9bc",
+      "bytes": 22
+    },
+    {
+      "path": "runner/calibration.py",
+      "source": "calibration.py",
+      "sha256": "961bf5828b6c96278896546c23cff0178d070e33c8276b87f5414f3cac180c69",
+      "bytes": 10564
+    },
+    {
+      "path": "runner/capture_runtime.py",
+      "source": "capture_runtime.py",
+      "sha256": "d0e9e7cf19111ee33149aca81197617288bc2dba6086b3916a9ed1389664a2cb",
+      "bytes": 2510
+    },
+    {
+      "path": "runner/checkpoint.py",
+      "source": "checkpoint.py",
+      "sha256": "0cf5de56456afefe2d8cc1795740fb59b858f12cba0af04e6593d90d9175934f",
+      "bytes": 2312
+    },
+    {
+      "path": "runner/concur_audit.py",
+      "source": "concur_audit.py",
+      "sha256": "51379d435861341e9926401694d9725c8635c16f07ec42a62f2d60da073ef284",
+      "bytes": 31887
+    },
+    {
+      "path": "runner/concur_timing.py",
+      "source": "concur_timing.py",
+      "sha256": "4458344411af10985c772d5fdb730f34d44464102cd196e9ebd761d9bdc219f6",
+      "bytes": 719
+    },
+    {
+      "path": "runner/controller_arms.py",
+      "source": "controller_arms.py",
+      "sha256": "ec909eedd10e2dec41e5e734601c2971b7a7137a119c072f6dd9650d82932e9d",
+      "bytes": 17333
+    },
+    {
+      "path": "runner/devices.py",
+      "source": "devices.py",
+      "sha256": "c240f1cd7e1a41b46f1c0841789bdab520fe319e7a793c1a635c31cc1da47494",
+      "bytes": 2137
+    },
+    {
+      "path": "runner/driver.py",
+      "source": "driver.py",
+      "sha256": "ee63aa06a85eba6878a4aa70fc55830892149fd477fefdad821fc9e2bc4acc75",
+      "bytes": 12965
+    },
+    {
+      "path": "runner/engine.py",
+      "source": "engine.py",
+      "sha256": "f24be9626b3cce414747ac7270c6821f6590f7e0915120d7f3bc6426872ccb48",
+      "bytes": 3789
+    },
+    {
+      "path": "runner/manifest.py",
+      "source": "manifest.py",
+      "sha256": "7ea1500ca082f824b80b5a9386eda75572d35bb94d94d4b0ed72544a5d034d44",
+      "bytes": 4437
+    },
+    {
+      "path": "runner/measure.py",
+      "source": "measure.py",
+      "sha256": "97764dfec5bc9c1e5da8e30b428f3e3aa34005ba85e78a8fac1beb47b651298b",
+      "bytes": 3098
+    },
+    {
+      "path": "runner/positive_report.py",
+      "source": "positive_report.py",
+      "sha256": "c5f9d8d9d3c88e765a4fd5e72096bd6e40b4df83158c05dea2e18dd70a711f52",
+      "bytes": 14873
+    },
+    {
+      "path": "runner/positive_review.py",
+      "source": "positive_review.py",
+      "sha256": "5f1a5f9aa9604bf1261d4cd3f05417f963bbb2c02f1a115dee077323564e087f",
+      "bytes": 3988
+    },
+    {
+      "path": "runner/positive_run.py",
+      "source": "positive_run.py",
+      "sha256": "8a21694d1859dd2a82f2a19f337c37b3506966d35edc4c10b6fa3eaa12d7b730",
+      "bytes": 4121
+    },
+    {
+      "path": "runner/stage_gates.py",
+      "source": "stage_gates.py",
+      "sha256": "dabe964266f229c50d7861351a754e337a220610845fa4e76d9b9cf6f0155c56",
+      "bytes": 4329
+    },
+    {
+      "path": "runner/suite.py",
+      "source": "suite.py",
+      "sha256": "1fa062d80aad8329a516bd695a34080c13df4125c88c019f1843e4fea782a1fb",
+      "bytes": 12392
+    },
+    {
+      "path": "runner/thunderagent_14b_report.py",
+      "source": "thunderagent_14b_report.py",
+      "sha256": "921e6a0becdc66cb76d05bca0b1441b50c93e1d41739dfa80a84ad35ca783767",
+      "bytes": 7256
+    },
+    {
+      "path": "runner/ts_figures.py",
+      "source": "ts_figures.py",
+      "sha256": "b298698615fa7b848250d3bf8426464e130ae20c9019fcd81400160e40cc7109",
+      "bytes": 7966
+    },
+    {
+      "path": "runner/ts_metrics.py",
+      "source": "ts_metrics.py",
+      "sha256": "0e982daa1ea4f855bd48bd11641ec005e82f3df99634cef13e6a10ae3a6e2619",
+      "bytes": 11013
+    },
+    {
+      "path": "runner/ts_report.py",
+      "source": "ts_report.py",
+      "sha256": "03e545bd06ddafd7b38bea0649b5def5d07c1a479f002f8931d85235ae5ad87a",
+      "bytes": 13921
+    },
+    {
+      "path": "runner/ts_run.py",
+      "source": "ts_run.py",
+      "sha256": "98180bd509c4bde4b8d521bd24b7a52e8653743e9e5b03350b0003a83ea81742",
+      "bytes": 5831
+    },
+    {
+      "path": "runner/tuned_report.py",
+      "source": "tuned_report.py",
+      "sha256": "e809fe65f3142479ff1c0068a918eb36bc362611eae3c54b3fa38879e1c5a017",
+      "bytes": 26136
+    },
+    {
+      "path": "runner/tuned_run.py",
+      "source": "tuned_run.py",
+      "sha256": "c030822163aeeda789d575cce7145d3cf362d8fd90c3a5908d0c9bb58f971ec9",
+      "bytes": 2895
+    },
+    {
+      "path": "runner/verify_release.py",
+      "source": "verify_release.py",
+      "sha256": "4eb1fcc4cc6b7c0f3cb6aa058f238277cf2ca570a251d16aaaa5cff3ade35f9b",
+      "bytes": 1878
+    },
+    {
+      "path": "runner/evidence/controller.diff",
+      "source": "concur-tuned/controller.diff",
+      "sha256": "4ea50c0f3c42ce576505451bb4395f80ae91b39d6e2200d6ff4e959f0e894f6d",
+      "bytes": 5310
+    },
+    {
+      "path": "runner/evidence/controller_arms.original.py",
+      "source": "concur-tuned/controller_arms.original.py",
+      "sha256": "d01afc98af081d3ae70ea4cec162cc6c4ed24df04532b2d1762fb4f284306ccf",
+      "bytes": 16096
+    },
+    {
+      "path": "runner/evidence/full-workspace-release.json",
+      "source": "concur-tuned/full-workspace-release.json",
+      "sha256": "e4abc19f2a63351fab3a6b34114d0d2d8db1e9ba98da74b5d0fa640614dfafa3",
+      "bytes": 134
+    },
+    {
+      "path": "runner/evidence/thunderagent-workspace-release.json",
+      "source": "concur-tuned/thunderagent-workspace-release.json",
+      "sha256": "74dfceec5ff90ffe18c8a40595f5da66fc91d4828ff345036c331a6db45011d2",
+      "bytes": 134
+    },
+    {
+      "path": "runner/evidence/workspace-release.json",
+      "source": "concur-tuned/workspace-release.json",
+      "sha256": "b6bc2d6ec75187777cbab3bdf052d9605d8121fd2ff4f6d13a5c1128c8ae6f66",
+      "bytes": 134
+    }
+  ]
+}
