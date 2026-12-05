@@ -3604,6 +3604,70 @@
       "repository_visibility": "private"
     },
     {
+      "id": "concur-controller-mod",
+      "public_surface": true,
+      "name": "CONCUR Request Controller",
+      "name_en": "CONCUR Request Controller",
+      "name_zh": "CONCUR 请求控制器",
+      "artifact_type": "bridge",
+      "system_role": "request_admission_control_plane",
+      "integration_contracts": [
+        "vllm_hust.extension_manifest.v0.3",
+        "ride.controller/v1"
+      ],
+      "integration_surfaces": [
+        "vllm_hust.extension_bundles",
+        "vllm_hust_ext.providers",
+        "ride.controllers",
+        "vLLM /metrics"
+      ],
+      "execution_planes": [
+        "api",
+        "control_plane"
+      ],
+      "deployment_topology": "separate_application",
+      "delivery_model": "python_distribution",
+      "ownership": "organization_maintained",
+      "maintainers": [
+        "yancanmao"
+      ],
+      "maintainer_profiles": [
+        {
+          "login": "yancanmao",
+          "name": "毛言粲"
+        }
+      ],
+      "advisors": [],
+      "repository_relationship": "organization_native",
+      "maturity": "experimental",
+      "canonical_repository": "https://github.com/vLLM-HUST/concur-controller-mod",
+      "summary_en": "Independent RIDE controller that uses vLLM KV usage and prefix-cache hit rate to adjust concurrent multi-turn programs with AIMD.",
+      "summary_zh": "独立的 RIDE 请求控制器。根据 vLLM 的 KV 使用率和前缀缓存命中率，通过 AIMD 调节并行执行的多轮 Program 数量。",
+      "public_effect_en": "One paired Qwen2.5-14B batch on two Ascend NPUs (32 programs, 12 calls each): CONCUR-Tuned finished in 579.74 s versus 796.77 s for Native vLLM (−27.24%). Cross-round KV hit rate was 87.23% versus 16.90%. These measurements used the tuned benchmark implementation; the MOD wheel was validated separately.",
+      "public_effect_zh": "Qwen2.5-14B 双 Ascend NPU 配对实验，32 个 Program、每个 12 次调用。CONCUR-Tuned 整批耗时 579.74 秒，Native vLLM 为 796.77 秒（下降 27.24%）。续轮 KV 命中率分别为 87.23% 和 16.90%。实测使用 Tuned 实验实现，MOD 安装包单独验收。",
+      "public_effect_status": "beneficial",
+      "public_effect_url": "https://github.com/vLLM-HUST/vllm-hust-benchmark/blob/75883787fb04881385a7ccfef042e7be7e7ff603/reports/concur-14b-tuned-20261205/README.md",
+      "compatibility": {
+        "status": "external_service",
+        "host": "RIDE-managed requests controller and one vLLM backend",
+        "versions": [
+          "CONCUR MOD 0.1.2",
+          "RIDE >=0.3.4,<0.4",
+          "ECPA Manifest 0.3"
+        ],
+        "platforms": [
+          "RIDE CPU controller process with a vLLM backend"
+        ],
+        "python": [
+          ">=3.11"
+        ],
+        "requirements_en": "Enable vLLM prefix caching and expose its metrics. Configure one controller per metrics series and send each program with a stable program_id.",
+        "requirements_zh": "开启 vLLM 前缀缓存并提供指标。每个指标序列配置一个控制器，同一 Program 使用稳定的 program_id。"
+      },
+      "evidence_level": "integration_tested",
+      "repository_visibility": "private"
+    },
+    {
       "id": "core-attention-boundary",
       "public_surface": true,
       "name": "Core Attention Boundary Optimization",
