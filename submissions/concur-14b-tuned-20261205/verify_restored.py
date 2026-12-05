@@ -1,4 +1,5 @@
 """Verify restored bytes and match the installed controller source to its record."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -14,4 +15,4 @@ for record in manifest["evidence_files"]:
 for name, expected in manifest["installed_concur_artifact_sha256"].items():
     source = root / "concur-controller/src/concur_controller" / name
     assert hashlib.sha256(source.read_bytes()).hexdigest() == expected, name
-print(f'{len(manifest["evidence_files"])} files and the pinned CONCUR sources verified')
+print(f"{len(manifest['evidence_files'])} files and the pinned CONCUR sources verified")
