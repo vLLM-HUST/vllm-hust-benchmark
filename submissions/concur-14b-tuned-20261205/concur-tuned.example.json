@@ -1,0 +1,12 @@
+{
+  "schema": "ride.controller/v1",
+  "id": "concur-tuned",
+  "role": "requests",
+  "endpoint": "http://127.0.0.1:19001",
+  "ride_endpoint": "http://127.0.0.1:9090",
+  "model_services": {"engine-a": {"endpoint": "http://127.0.0.1:8000"}},
+  "state_file": "/absolute/path/concur-tuned.sqlite",
+  "control_token_env": "CONCUR_PEER_TOKEN",
+  "metrics_interval_seconds": 0.5,
+  "concur": {"initial": 1, "maximum": 32, "decision_interval_seconds": 20}
+}

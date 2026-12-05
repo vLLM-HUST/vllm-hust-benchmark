@@ -38,3 +38,10 @@ python restored/runner/tuned_run.py ./thunderagent-full ./workload-manifest.json
 ```
 
 离线查看时单独打开报告目录里的 `evaluation.html` 即可。
+
+## 独立 RIDE 控制器安装包
+
+公众可从本目录下载 [wheel](ride_concur_controller-0.1.1-py3-none-any.whl)、
+[对应源码](concur-controller-0.1.1-source.zip) 和 [Tuned 配置示例](concur-tuned.example.json)。代码来自
+`concur-controller` 的 `b39bb77`，运行原件仍对应各自记录的历史版本。将下载的 wheel 安装进 RIDE 及执行进程使用的 Python
+环境，按实例填写模型服务和状态路径。RIDE 独立注册类型为 `concur`。20 秒周期需要显式配置。
