@@ -209,6 +209,10 @@ GenNova 与 GenNova Autotune 产品级独立结果已迁往
 
 ## 常用问题入口
 
+- **CONCUR 14B Program 限流对照** ·
+  [Tuned、Native 与默认 ThunderAgent](reports/concur-14b-tuned-20261205/README.md)，含冻结 workload、RIDE
+  入口、实现快照、300 秒对照与整批原始数据。
+
 - **固定五项与16K稳定性订正：** [复核与未决范围](reports/five-datasets-standard-20261113/STABILITY-AUDIT-v1.md)，
   区分已完成执行、实际总上下文覆盖、预算终止、合成C8及真实任务连续窗口；v1原投影保留，v2追加审计。
 
